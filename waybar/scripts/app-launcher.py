@@ -216,6 +216,25 @@ def toggle_existing() -> bool:
     return False
 
 
+APP_DIRS = (
+    "/usr/share/applications",
+    "/usr/local/share/applications",
+    os.path.expanduser("~/.local/share/applications"),
+    "/var/lib/flatpak/exports/share/applications",
+    os.path.expanduser("~/.local/share/flatpak/exports/share/applications"),
+)
+
+
+def get_app_dirs_mtime() -> tuple:
+    mtimes = []
+    for d in APP_DIRS:
+        try:
+            mtimes.append(os.path.getmtime(d))
+        except OSError:
+            mtimes.append(0.0)
+    return tuple(mtimes)
+
+
 def load_apps() -> list[dict]:
     apps = []
     for info in Gio.AppInfo.get_all():
@@ -246,6 +265,7 @@ class SpotlightLauncher(Gtk.Application):
         self.card = None
         self.provider = None
         self.css_mtime = 0.0
+        self.apps_mtime = ()
         self.search_entry = None
         self.all_btn = None
         self.body_revealer = None
@@ -379,6 +399,7 @@ class SpotlightLauncher(Gtk.Application):
         card.append(self.body_revealer)
 
         self.apps = load_apps()
+        self.apps_mtime = get_app_dirs_mtime()
         self.filtered = self.apps[:24]
         self.render_rows()
 
@@ -429,6 +450,16 @@ class SpotlightLauncher(Gtk.Application):
 
     def _post_show_refresh(self):
         self._reload_css_if_needed()
+        cur_mtime = get_app_dirs_mtime()
+        if cur_mtime != self.apps_mtime:
+            self.apps_mtime = cur_mtime
+            self.apps = load_apps()
+            if self.search_entry.get_text().strip():
+                self.on_search_changed(self.search_entry)
+            else:
+                self.filtered = list(self.apps)
+                if self.body_revealer.get_reveal_child():
+                    self.render_rows()
         return False
 
     def hide_panel(self):
