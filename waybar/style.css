@@ -181,6 +181,7 @@ window#waybar.empty #window {
 #memory,
 #backlight,
 #wireplumber,
+#wireplumber.mic,
 #bluetooth,
 #network,
 #custom-caffeine,
@@ -201,6 +202,7 @@ window#waybar.empty #window {
 
 #backlight:hover,
 #wireplumber:hover,
+#wireplumber.mic:hover,
 #bluetooth:hover,
 #network:hover,
 #custom-caffeine:hover,
@@ -229,6 +231,7 @@ window#waybar.empty #window {
 }
 
 #wireplumber.muted,
+#wireplumber.mic.muted,
 #network.disconnected {
     color: @error;
 }

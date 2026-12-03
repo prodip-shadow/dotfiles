@@ -32,6 +32,7 @@
         "memory",
         "backlight",
         "wireplumber",
+        "wireplumber#mic",
         "bluetooth",
         "network",
         "custom/caffeine",
@@ -148,6 +149,17 @@
         "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
         "scroll-step": 5,
         "format-icons": ["", "", ""]
+    },
+
+    "wireplumber#mic": {
+        "node-type": "Audio/Source",
+        "format": "󰍬 {volume}%",
+        "format-muted": "󰍭",
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+        "on-click-right": "pavucontrol -t 4",
+        "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SOURCE@ 5%+",
+        "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-",
+        "scroll-step": 5
     },
 
     "bluetooth": {

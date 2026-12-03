@@ -1,8 +1,8 @@
-@define-color background #0f1512;
-@define-color text #dee4de;
-@define-color background-alt #3d4a43;
-@define-color selected #a2d1ba;
-@define-color hover #ffcdb6;
+@define-color background #121314;
+@define-color text #e3e2e3;
+@define-color background-alt #42474b;
+@define-color selected #c0c8cd;
+@define-color hover #e2c0a2;
 @define-color urgent #ffb4ab;
 
 * {
