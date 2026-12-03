@@ -134,23 +134,17 @@ for old_fm in dolphin nautilus; do
 done
 log_success "Core Hyprland packages installed."
 
-# --- 4. Symlink Hyprland & Desktop Configs ---
+# --- 4. Hyprland & Desktop Configs ---
 print_step "4/8" "Linking Desktop & Hyprland Configs"
 LN_DIRS=(
-    "alacritty"
     "btop"
     "cava"
     "fastfetch"
-    "ghostty"
     "gtk-3.0"
     "gtk-4.0"
-    "hypr"
-    "kitty"
     "matugen"
     "qt6ct"
-    "rofi"
     "swaync"
-    "waybar"
     "wlogout"
 )
 
@@ -173,12 +167,11 @@ if command -v gsettings &>/dev/null; then
     gsettings set org.gnome.desktop.interface icon-theme 'Matugen-Folders' 2>/dev/null || true
 fi
 
-# --- 5. Symlink Home Dotfiles & Local Scripts ---
-print_step "5/8" "Linking Shell Dotfiles & Local Scripts"
-link_config "$BASE/.zshrc" "$HOME/.zshrc" ".zshrc"
+# --- 5. Wrapper Files, Home Dotfiles & Local Scripts ---
+print_step "5/8" "Setting Up Wrappers, Shell Dotfiles & Local Scripts"
+source "$BASE/modules/wrappers.sh"
+setup_all_wrappers
 link_config "$BASE/.p10k.zsh" "$HOME/.p10k.zsh" ".p10k.zsh"
-link_config "$BASE/.gitconfig" "$HOME/.gitconfig" ".gitconfig"
-link_config "$BASE/.tmux.conf" "$HOME/.tmux.conf" ".tmux.conf"
 
 if [[ -d "$BASE/local-bin" ]]; then
     for bin_file in "$BASE/local-bin/"*; do
