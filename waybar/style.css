@@ -77,7 +77,11 @@ tooltip label {
     padding: 0 2px;
 }
 
-#workspaces button {
+#workspaces button,
+#custom-ws1,
+#custom-ws2,
+#custom-ws3,
+#custom-ws4 {
     background-color: transparent;
     color: @on_surface_variant;
     border: none;
@@ -87,17 +91,29 @@ tooltip label {
     transition: all 0.24s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-#workspaces button:hover {
+#workspaces button:hover,
+#custom-ws1:hover,
+#custom-ws2:hover,
+#custom-ws3:hover,
+#custom-ws4:hover {
     background-color: @surface_variant;
     color: @on_surface;
 }
 
-#workspaces button.empty {
+#workspaces button.empty,
+#custom-ws1.empty,
+#custom-ws2.empty,
+#custom-ws3.empty,
+#custom-ws4.empty {
     color: @surface_variant;
 }
 
 #workspaces button.active,
-#workspaces button.focused {
+#workspaces button.focused,
+#custom-ws1.active,
+#custom-ws2.active,
+#custom-ws3.active,
+#custom-ws4.active {
     background-color: @primary;
     color: @on_primary;
     padding: 3px 13px;

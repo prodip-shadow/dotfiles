@@ -55,6 +55,12 @@ end
 hl.bind(mainMod .. " + Y", hl.dsp.workspace.toggle_special("magic"))
 hl.bind(mainMod .. " + SHIFT + Y", hl.dsp.window.move({ workspace = "special:magic" }))
 
+-- Per-workspace hide, macOS-style switcher, and MRU toggle
+hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("~/.config/hypr/scripts/ws_windows.py hide"))
+hl.bind(mainMod .. " + tab", hl.dsp.exec_cmd("~/.config/hypr/scripts/ws_windows.py switcher"))
+hl.bind(mainMod .. " + SHIFT + tab", hl.dsp.exec_cmd("~/.config/hypr/scripts/ws_windows.py switcher-prev"))
+hl.bind("ALT + tab", hl.dsp.exec_cmd("~/.config/hypr/scripts/ws_windows.py toggle"))
+
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))

@@ -17,7 +17,10 @@
         "modules": [
             "custom/launcher",
             "custom/divider",
-            "hyprland/workspaces"
+            "custom/ws1",
+            "custom/ws2",
+            "custom/ws3",
+            "custom/ws4"
         ]
     },
     "modules-center": [
@@ -49,39 +52,37 @@
         "tooltip": false
     },
 
-    "hyprland/workspaces": {
-        "disable-scroll": false,
-        "all-outputs": true,
-        "persistent-workspaces": {
-            "*": 4
-        },
-        "on-click": "activate",
-        "format": "{id} {windows}",
-        "format-window-separator": " ",
-        "window-rewrite-default": "󰣆",
-        "window-rewrite": {
-            "class<.*[Bb]rave.*>": "󰖟",
-            "class<.*[Ff]irefox.*>": "󰈹",
-            "class<.*[Cc]hrome.*>": "",
-            "class<.*[Zz]en.*>": "󰖟",
-            "class<.*[Gg]hostty.*>": "󰊠",
-            "class<.*[Kk]itty.*>": "󰄛",
-            "class<.*[Aa]lacritty.*>": "",
-            "class<.*[Cc]ode.*>": "󰨞",
-            "class<.*[Vv][Ss][Cc]odium.*>": "󰨞",
-            "class<.*[Aa]ntigravity.*>": "󰚩",
-            "class<org.gnome.Nautilus>": "󰉋",
-            "class<.*[Tt]hunar.*>": "󰉋",
-            "class<org.kde.dolphin>": "󰉋",
-            "class<.*[Dd]iscord.*>": "󰙯",
-            "class<.*[Vv]esktop.*>": "󰙯",
-            "class<org.telegram.desktop>": "",
-            "class<.*[Ss]potify.*>": "",
-            "class<vlc>": "󰕼",
-            "class<mpv>": "",
-            "class<com.obsproject.Studio>": "󰑋",
-            "class<ONLYOFFICE.*>": "󰈙"
-        }
+    "custom/ws1": {
+        "exec": "~/.config/waybar/scripts/ws_waybar.py 1",
+        "return-type": "json",
+        "tooltip": false,
+        "on-click": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = 1 }))'",
+        "on-scroll-up": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = \"e-1\" }))'",
+        "on-scroll-down": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = \"e+1\" }))'"
+    },
+    "custom/ws2": {
+        "exec": "~/.config/waybar/scripts/ws_waybar.py 2",
+        "return-type": "json",
+        "tooltip": false,
+        "on-click": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = 2 }))'",
+        "on-scroll-up": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = \"e-1\" }))'",
+        "on-scroll-down": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = \"e+1\" }))'"
+    },
+    "custom/ws3": {
+        "exec": "~/.config/waybar/scripts/ws_waybar.py 3",
+        "return-type": "json",
+        "tooltip": false,
+        "on-click": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = 3 }))'",
+        "on-scroll-up": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = \"e-1\" }))'",
+        "on-scroll-down": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = \"e+1\" }))'"
+    },
+    "custom/ws4": {
+        "exec": "~/.config/waybar/scripts/ws_waybar.py 4",
+        "return-type": "json",
+        "tooltip": false,
+        "on-click": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = 4 }))'",
+        "on-scroll-up": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = \"e-1\" }))'",
+        "on-scroll-down": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = \"e+1\" }))'"
     },
 
     "hyprland/window": {
