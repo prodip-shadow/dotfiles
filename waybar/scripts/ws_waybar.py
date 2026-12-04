@@ -77,6 +77,12 @@ def render(ws_id):
     ]
 
     icons = [icon_for_class(c.get("class") or c.get("initialClass") or "") for c in ws_clients]
+
+    if ws_id > 4 and not is_active and not icons:
+        sys.stdout.write(json.dumps({"text": "", "class": "hidden"}) + "\n")
+        sys.stdout.flush()
+        return
+
     text = f"{ws_id} {' '.join(icons)}" if icons else str(ws_id)
 
     if is_active:

@@ -1,9 +1,9 @@
-@define-color background #121314;
-@define-color background-sec #42474b;
-@define-color text #e3e2e3;
-@define-color background-alt alpha(#213640, .4);
-@define-color selected #b3cad6;
-@define-color hover alpha(#b3cad6, .4);
+@define-color background #12140d;
+@define-color background-sec #454839;
+@define-color text #e3e3d7;
+@define-color background-alt alpha(#546f06, .4);
+@define-color selected #b2d265;
+@define-color hover alpha(#b2d265, .4);
 @define-color urgent #ffb4ab;
 
 * {
