@@ -124,3 +124,17 @@ case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$P
 
 # Ryoku Fastfetch alias
 alias fastfetch="$HOME/.config/fastfetch/ryoku-fastfetch"
+
+
+
+claude-free() {
+  ANTHROPIC_BASE_URL="http://127.0.0.1:31415" \
+  ANTHROPIC_AUTH_TOKEN="enter your token" \
+  claude "$@"
+}
+
+claude-free() {
+  ANTHROPIC_BASE_URL="http://127.0.0.1:31415" \
+  ANTHROPIC_AUTH_TOKEN="freellmapi-3396551b9b6afdae5176edfe158029465155ad2421e957c2" \
+  claude "$@"
+}
