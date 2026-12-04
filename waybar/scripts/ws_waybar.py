@@ -42,6 +42,7 @@ RELEVANT_EVENTS = (
     "movewindow",
     "activewindow",
     "activespecial",
+    "urgent",
 )
 
 
@@ -62,7 +63,11 @@ def icon_for_class(cls):
     return DEFAULT_ICON
 
 
-def render(ws_id):
+def norm_addr(addr):
+    return (addr or "").lower().removeprefix("0x")
+
+
+def render(ws_id, urgent_addrs):
     active_ws = hypr_json("activeworkspace") or {}
     active_id = active_ws.get("id")
     active_name = active_ws.get("name", "")
@@ -76,16 +81,26 @@ def render(ws_id):
         or c.get("workspace", {}).get("name") == h_name
     ]
 
+    if is_active:
+        for c in ws_clients:
+            urgent_addrs.discard(norm_addr(c.get("address")))
+
+    is_urgent = (not is_active) and any(
+        norm_addr(c.get("address")) in urgent_addrs for c in ws_clients
+    )
+
     icons = [icon_for_class(c.get("class") or c.get("initialClass") or "") for c in ws_clients]
 
-    if ws_id > 4 and not is_active and not icons:
+    if ws_id > 4 and not is_active and not icons and not is_urgent:
         sys.stdout.write(json.dumps({"text": "", "class": "hidden"}) + "\n")
         sys.stdout.flush()
         return
 
     text = f"{ws_id} {' '.join(icons)}" if icons else str(ws_id)
 
-    if is_active:
+    if is_urgent:
+        css_class = "urgent"
+    elif is_active:
         css_class = "active"
     elif icons:
         css_class = "occupied"
@@ -110,7 +125,8 @@ def main():
     if len(sys.argv) < 2:
         sys.exit(1)
     ws_id = int(sys.argv[1])
-    render(ws_id)
+    urgent_addrs = set()
+    render(ws_id, urgent_addrs)
 
     while True:
         sock_file = socket2_path()
@@ -128,8 +144,21 @@ def main():
                     buf += chunk.decode("utf-8", errors="ignore")
                     lines = buf.split("\n")
                     buf = lines.pop()
-                    if any(line.startswith(RELEVANT_EVENTS) for line in lines):
-                        render(ws_id)
+                    should_render = False
+                    for line in lines:
+                        if line.startswith("urgent>>"):
+                            urgent_addrs.add(norm_addr(line.split(">>", 1)[1]))
+                            should_render = True
+                        elif line.startswith("closewindow>>"):
+                            urgent_addrs.discard(norm_addr(line.split(">>", 1)[1]))
+                            should_render = True
+                        elif line.startswith("activewindowv2>>"):
+                            urgent_addrs.discard(norm_addr(line.split(">>", 1)[1]))
+                            should_render = True
+                        elif line.startswith(RELEVANT_EVENTS):
+                            should_render = True
+                    if should_render:
+                        render(ws_id, urgent_addrs)
         except Exception:
             time.sleep(0.5)
 

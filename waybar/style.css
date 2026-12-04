@@ -144,7 +144,17 @@ tooltip label {
     font-weight: 700;
 }
 
-#workspaces button.urgent {
+#workspaces button.urgent,
+#custom-ws1.urgent,
+#custom-ws2.urgent,
+#custom-ws3.urgent,
+#custom-ws4.urgent,
+#custom-ws5.urgent,
+#custom-ws6.urgent,
+#custom-ws7.urgent,
+#custom-ws8.urgent,
+#custom-ws9.urgent,
+#custom-ws10.urgent {
     background-color: @error;
     color: @on_error;
 }
