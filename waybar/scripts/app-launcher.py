@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
 """Minimal, pixel-clean macOS Spotlight-style GTK4 App Launcher."""
 
+import ast
+import ctypes
+import json
+import math
+import operator
 import os
+import re
+import shutil
 import signal
+import subprocess
 import sys
+import urllib.parse
 
 PID_FILE = "/tmp/waybar-app-launcher.pid"
 OTHER_PID_FILES = (
@@ -28,7 +37,6 @@ if "--daemon" not in sys.argv and os.path.exists(PID_FILE):
     except Exception:
         pass
 
-import ctypes
 ctypes.CDLL("libgtk4-layer-shell.so", mode=ctypes.RTLD_GLOBAL)
 
 import gi
@@ -68,12 +76,21 @@ window, .launcher-root {
 }
 
 entry.spotlight-input {
-    all: unset;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    outline: none;
+    padding: 0;
     color: @on_surface;
     font-size: 17px;
     font-weight: 400;
     caret-color: @primary;
     min-height: 26px;
+}
+
+entry.spotlight-input text {
+    caret-color: @primary;
+    -gtk-secondary-caret-color: @primary;
 }
 
 .esc-pill {
@@ -255,6 +272,184 @@ def load_apps() -> list[dict]:
         })
     apps.sort(key=lambda a: a["name"].lower())
     return apps
+
+
+_BIN_OPS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.FloorDiv: operator.floordiv,
+    ast.Mod: operator.mod,
+    ast.Pow: operator.pow,
+}
+_UNARY_OPS = {ast.UAdd: operator.pos, ast.USub: operator.neg}
+_MATH_FUNCS = {
+    "sqrt": math.sqrt,
+    "sin": math.sin,
+    "cos": math.cos,
+    "tan": math.tan,
+    "asin": math.asin,
+    "acos": math.acos,
+    "atan": math.atan,
+    "log": math.log10,
+    "ln": math.log,
+    "log2": math.log2,
+    "exp": math.exp,
+    "abs": abs,
+    "round": round,
+    "floor": math.floor,
+    "ceil": math.ceil,
+    "pow": pow,
+    "min": min,
+    "max": max,
+}
+_MATH_CONSTS = {"pi": math.pi, "e": math.e, "tau": math.tau}
+
+
+def eval_math(raw: str):
+    """Safely evaluate a math expression; returns formatted string or None."""
+    expr = raw.strip()
+    if not expr:
+        return None
+    expr = raw.strip().replace("^", "**").replace("×", "*").replace("÷", "/")
+    expr = re.sub(
+        r"(\d+(?:\.\d+)?)\s*%\s*of\s*(\S+)",
+        r"((\1/100)*\2)",
+        expr,
+        flags=re.IGNORECASE,
+    )
+    expr = re.sub(r"(\d+(?:\.\d+)?)\s*%", r"(\1/100)", expr)
+
+    try:
+        tree = ast.parse(expr, mode="eval")
+    except SyntaxError:
+        return None
+
+    # Require at least one operation or function call so plain numbers don't trigger
+    has_op = any(
+        isinstance(n, (ast.BinOp, ast.UnaryOp, ast.Call))
+        for n in ast.walk(tree)
+    )
+    if not has_op:
+        return None
+
+    def _eval(node):
+        if isinstance(node, ast.Expression):
+            return _eval(node.body)
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+            return node.value
+        if isinstance(node, ast.Name) and node.id in _MATH_CONSTS:
+            return _MATH_CONSTS[node.id]
+        if isinstance(node, ast.UnaryOp) and type(node.op) in _UNARY_OPS:
+            return _UNARY_OPS[type(node.op)](_eval(node.operand))
+        if isinstance(node, ast.BinOp) and type(node.op) in _BIN_OPS:
+            if isinstance(node.op, ast.Pow):
+                exp_val = _eval(node.right)
+                if isinstance(exp_val, (int, float)) and abs(exp_val) > 1000:
+                    raise ValueError("Exponent too large")
+            return _BIN_OPS[type(node.op)](_eval(node.left), _eval(node.right))
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            fn = _MATH_FUNCS.get(node.func.id)
+            if fn is None or node.keywords:
+                raise ValueError("Unsupported call")
+            args = [_eval(a) for a in node.args]
+            return fn(*args)
+        raise ValueError("Unsupported expression")
+
+    try:
+        val = _eval(tree)
+        if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(val):
+            return None
+        if isinstance(val, int) or val.is_integer():
+            return str(int(val))
+        return f"{val:.10g}"
+    except Exception:
+        return None
+
+
+_BROWSERS = [
+    ("brave", "Brave", ["brave", "brave-browser"], "brave-browser"),
+    ("zen", "Zen Browser", ["zen-browser", "zen"], "zen-browser"),
+    ("firefox", "Firefox", ["firefox"], "firefox"),
+    ("chromium", "Chromium", ["chromium"], "chromium"),
+    ("google-chrome", "Google Chrome", ["google-chrome-stable", "google-chrome"], "google-chrome"),
+    ("vivaldi", "Vivaldi", ["vivaldi-stable", "vivaldi"], "vivaldi"),
+    ("librewolf", "LibreWolf", ["librewolf"], "librewolf"),
+    ("microsoft-edge", "Edge", ["microsoft-edge-stable", "microsoft-edge"], "microsoft-edge"),
+]
+
+
+def _pick_exe(candidates):
+    for exe in candidates:
+        if shutil.which(exe):
+            return exe
+    return None
+
+
+def get_latest_browser():
+    """Return (display_name, exe, icon_name, window_address) for the latest used browser."""
+    try:
+        res = subprocess.run(["hyprctl", "-j", "clients"], capture_output=True, text=True)
+        if res.returncode == 0 and res.stdout:
+            clients = json.loads(res.stdout)
+            clients.sort(key=lambda c: c.get("focusHistoryID", 9999))
+            for c in clients:
+                cls = (c.get("class") or c.get("initialClass") or "").lower()
+                for key, name, exes, icon in _BROWSERS:
+                    if key in cls:
+                        return (name, _pick_exe(exes) or "xdg-open", icon, c.get("address"))
+    except Exception:
+        pass
+
+    # Fallback: read default browser from Hyprland programs.lua
+    prog_file = os.path.expanduser("~/.config/hypr/modules/programs.lua")
+    if os.path.isfile(prog_file):
+        try:
+            with open(prog_file, "r", encoding="utf-8") as f:
+                m = re.search(r'^\s*browser\s*=\s*"([^"]+)"', f.read(), re.M)
+            if m:
+                b = m.group(1).lower()
+                for key, name, exes, icon in _BROWSERS:
+                    if key in b:
+                        return (name, _pick_exe(exes) or b, icon, None)
+                return (m.group(1).capitalize(), m.group(1), "web-browser", None)
+        except Exception:
+            pass
+
+    return ("Default Browser", "xdg-open", "web-browser", None)
+
+
+def open_in_latest_browser(query: str):
+    """Open URL or Google search in the most recently used browser."""
+    if not query:
+        return
+    if re.match(r"^https?://", query, re.IGNORECASE):
+        url = query
+    elif " " not in query and "." in query and not query.startswith("."):
+        url = f"https://{query}"
+    else:
+        url = f"https://www.google.com/search?q={urllib.parse.quote_plus(query)}"
+
+    _name, exe, _icon, addr = get_latest_browser()
+    subprocess.Popen(
+        [exe, url],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    if addr:
+        win_ref = json.dumps(f"address:{addr}")
+        subprocess.run(
+            ["hyprctl", "eval", f"hl.dispatch(hl.dsp.focus({{ window = {win_ref} }}))"],
+            capture_output=True,
+            text=True,
+        )
+
+
+def copy_to_clipboard(text: str):
+    """Copy text to Wayland clipboard."""
+    subprocess.run(["wl-copy"], input=text, text=True, check=False)
 
 
 class SpotlightLauncher(Gtk.Application):
@@ -441,11 +636,11 @@ class SpotlightLauncher(Gtk.Application):
     def show_panel(self):
         hide_other()
         self.win.present()
-        self.search_entry.grab_focus()
         if self.search_entry.get_text():
             self.search_entry.set_text("")
         self.body_revealer.set_reveal_child(False)
         self._sync_all_btn(False)
+        self.search_entry.grab_focus()
         GLib.idle_add(self._post_show_refresh)
 
     def _post_show_refresh(self):
@@ -480,8 +675,9 @@ class SpotlightLauncher(Gtk.Application):
             self.hide_panel()
 
     def on_search_changed(self, _entry):
-        q = self.search_entry.get_text().strip().lower()
-        if not q:
+        raw_q = self.search_entry.get_text().strip()
+        q = raw_q.lower()
+        if not raw_q:
             self.body_revealer.set_reveal_child(False)
             self._sync_all_btn(False)
             self.filtered = self.apps[:24]
@@ -489,9 +685,43 @@ class SpotlightLauncher(Gtk.Application):
             return
 
         self._sync_all_btn(False)
+
+        if raw_q.startswith("/"):
+            query = raw_q[1:].strip()
+            b_name, _exe, b_icon, _addr = get_latest_browser()
+            if query:
+                self.filtered = [{
+                    "name": f"Search in {b_name}: {query}",
+                    "desc": f"Press Enter to open in {b_name}",
+                    "icon": Gio.ThemedIcon.new(b_icon),
+                    "action": lambda q_str=query: open_in_latest_browser(q_str),
+                }]
+            else:
+                self.filtered = [{
+                    "name": f"Search in {b_name}...",
+                    "desc": "Type your search query or URL after /",
+                    "icon": Gio.ThemedIcon.new(b_icon),
+                    "action": None,
+                }]
+            self.selected_idx = 0
+            self.render_rows()
+            self.body_revealer.set_reveal_child(True)
+            return
+
+        results = []
+        math_res = eval_math(raw_q)
+        if math_res is not None:
+            results.append({
+                "name": f"= {math_res}",
+                "desc": f"Calculator · Press Enter to copy ({raw_q})",
+                "icon": Gio.ThemedIcon.new("accessories-calculator"),
+                "action": lambda val=math_res: copy_to_clipboard(val),
+            })
+
         starts = [a for a in self.apps if a["name"].lower().startswith(q)]
         contains = [a for a in self.apps if q in a["search"] and a not in starts]
-        self.filtered = (starts + contains)[:24]
+        results.extend((starts + contains)[:24])
+        self.filtered = results[:24]
         self.selected_idx = 0
         self.render_rows()
         self.body_revealer.set_reveal_child(True)
@@ -596,6 +826,10 @@ class SpotlightLauncher(Gtk.Application):
 
     def launch_app(self, app: dict):
         self.hide_panel()
+        if "action" in app:
+            if callable(app["action"]):
+                app["action"]()
+            return
         try:
             app["info"].launch([], None)
         except Exception:
