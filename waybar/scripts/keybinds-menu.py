@@ -244,7 +244,7 @@ def describe_action(raw: str) -> str:
             return "Screenshot (Full Screen)"
         if "hyprlock" in inner:
             return "Lock Screen"
-        if "wallpaper.sh" in inner:
+        if "wallpaperCarousel" in inner:
             return "Wallpaper Picker"
         if "clipboard.py" in inner:
             return "Clipboard History"

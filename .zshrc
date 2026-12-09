@@ -124,5 +124,3 @@ case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$P
 
 # Ryoku Fastfetch alias
 alias fastfetch="$HOME/.config/fastfetch/ryoku-fastfetch"
-
-

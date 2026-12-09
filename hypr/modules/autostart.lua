@@ -15,7 +15,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("~/.config/waybar/scripts/app-launcher.py --daemon")
 	hl.exec_cmd("~/.config/hypr/scripts/ws_switcher_ui.py --daemon")
 	hl.exec_cmd("swaync")
-	hl.exec_cmd("~/.config/hypr/scripts/wallpaper.sh --restore")
+	hl.exec_cmd("noctalia -d")
 
 	hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-theme 'miku-cursor-linux'")
 	hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-size 24")

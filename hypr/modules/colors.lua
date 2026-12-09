@@ -1,6 +1,6 @@
 return {
-    background = "#12140d",
-    primary = "#b2d265",
-    secondary = "#becc99",
-    tertiary = "#feaaf9",
+    background = "#0e1512",
+    primary = "#4dddb7",
+    secondary = "#9fd1bf",
+    tertiary = "#ffb4a7",
 }

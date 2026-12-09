@@ -42,7 +42,6 @@ PACKAGES=(
     "hyprland"
     "hyprlock"
     "hypridle"
-    "hyprpaper"
     "swaybg"
     "hyprshot"
     "imagemagick"
@@ -121,6 +120,11 @@ PACKAGES=(
 log_info "Installing ${#PACKAGES[@]} core packages via ${HELPER}..."
 $INSTALL_CMD "${PACKAGES[@]}"
 
+# Noctalia & Quickshell
+log_info "Installing noctalia and quickshell..."
+sudo pacman -S --noconfirm --needed noctalia || log_warn "Could not install noctalia via pacman."
+paru -S --noconfirm --needed --skipreview quickshell || $INSTALL_CMD quickshell || log_warn "Could not install quickshell."
+
 # Optional / AUR extras (best-effort so missing AUR packages never abort install)
 log_info "Installing optional desktop & theme extras..."
 for extra_pkg in "pokemon-colorscripts-git" "localsend-bin" "antigravity-ide"; do
@@ -158,6 +162,11 @@ for dir in "${LN_DIRS[@]}"; do
     [[ -d "$BASE/$dir" ]] || continue
     link_config "$BASE/$dir" "$CFG_DIR/$dir" "$dir"
 done
+
+if [[ -d "$BASE/noctalia/plugins/wallpaperCarousel" ]]; then
+    mkdir -p "$HOME/.local/share/noctalia/plugins"
+    link_config "$BASE/noctalia/plugins/wallpaperCarousel" "$HOME/.local/share/noctalia/plugins/wallpaperCarousel" "noctalia-wallpaperCarousel"
+fi
 
 if [[ -f "$CFG_DIR/qt6ct/qt6ct.conf" ]]; then
     sed -i "s|/home/[^/]*/.config/qt6ct|$CFG_DIR/qt6ct|g" "$CFG_DIR/qt6ct/qt6ct.conf"
@@ -222,7 +231,6 @@ fi
 chmod +x "$BASE/matugen/"*.sh "$BASE/waybar/scripts/"*.py "$BASE/waybar/scripts/"*.sh "$BASE/hypr/scripts/"* 2>/dev/null || true
 
 if [[ -f "$WP_DIR/wall.jpg" ]] && command -v matugen &> /dev/null; then
-    sed -i "s|/home/[^/]*/Wallpapers|$HOME/Wallpapers|g" "$CFG_DIR/hypr/hyprpaper.conf" 2>/dev/null || true
     if matugen -c "$CFG_DIR/matugen/config.toml" image "$WP_DIR/wall.jpg" -t scheme-fidelity -m dark --source-color-index 0; then
         log_success "Matugen theme generated from wall.jpg."
     else
