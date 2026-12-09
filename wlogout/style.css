@@ -9,10 +9,10 @@ window {
 
 button {
 	border-radius: 7;
-	border-color: #4dddb7;
-	text-decoration-color: #dde4df;
-	color: #dde4df;
-	background-color: #0e1512;
+	border-color: #bfc9c5;
+	text-decoration-color: #e4e2e1;
+	color: #e4e2e1;
+	background-color: #131313;
 	border-style: solid;
 	border-width: 1px;
 	background-repeat: no-repeat;
@@ -24,8 +24,8 @@ button {
 button:focus,
 button:active,
 button:hover {
-	color: #0e1512;
-	background-color: #4dddb7;
+	color: #131313;
+	background-color: #bfc9c5;
 	outline-style: none;
 }
 

@@ -371,9 +371,9 @@ Item {
             overlay.screen = focusedScreen;
         overlay.visible = true;
         searchInput.text = "";
-        carousel.searchVisible = false;
+        carousel.searchVisible = true;
         carousel.tryFocus();
-        Qt.callLater(() => root._currentView.forceActiveFocus());
+        Qt.callLater(() => searchInput.forceActiveFocus());
     }
 
     function close() {
@@ -806,7 +806,7 @@ Item {
                     if (event.key === Qt.Key_Escape) {
                         root.close();
                         event.accepted = true;
-                    } else if (event.key === Qt.Key_F && (event.modifiers & Qt.ControlModifier)) {
+                    } else if ((event.key === Qt.Key_F && (event.modifiers & Qt.ControlModifier)) || event.key === Qt.Key_Slash) {
                         carousel.searchVisible = true;
                         searchInput.forceActiveFocus();
                         event.accepted = true;
@@ -872,7 +872,7 @@ Item {
                     if (event.key === Qt.Key_Escape) {
                         root.close();
                         event.accepted = true;
-                    } else if (event.key === Qt.Key_F && (event.modifiers & Qt.ControlModifier)) {
+                    } else if ((event.key === Qt.Key_F && (event.modifiers & Qt.ControlModifier)) || event.key === Qt.Key_Slash) {
                         carousel.searchVisible = true;
                         searchInput.forceActiveFocus();
                         event.accepted = true;
@@ -973,8 +973,7 @@ Item {
                             if (text.length > 0) {
                                 text = "";
                             } else {
-                                carousel.searchVisible = false;
-                                root._currentView.forceActiveFocus();
+                                root.close();
                             }
                             event.accepted = true;
                         } else if (event.key === Qt.Key_Left) {
