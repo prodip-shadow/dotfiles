@@ -30,3 +30,4 @@ if ok and type(custom_shortcuts) == "table" and type(custom_shortcuts.custom_bin
 end
 
 require("modules.workspaces")
+pcall(require, "/home/ashborn/.config/hypr/openwhispr-binds.lua")

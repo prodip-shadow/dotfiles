@@ -16,9 +16,11 @@ window.thunar box {
     color: @window_fg_color;
 }
 
-/* --- macOS Traffic-Light Window Controls (Override adw-gtk3-dark) --- */
-window.thunar headerbar box.left,
-window.thunar headerbar box.right {
+/* --- Global macOS Traffic-Light Window Controls (All GTK3 Apps) --- */
+headerbar box.left,
+headerbar box.right,
+.titlebar box.left,
+.titlebar box.right {
     background-color: transparent;
     border: none;
     box-shadow: none;
@@ -26,9 +28,10 @@ window.thunar headerbar box.right {
     margin: 0;
 }
 
-window.thunar headerbar.titlebar button.titlebutton:not(.appmenu),
-window.thunar .titlebar button.titlebutton:not(.appmenu),
-window.thunar headerbar.default-decoration button.titlebutton {
+headerbar.titlebar button.titlebutton:not(.appmenu),
+.titlebar button.titlebutton:not(.appmenu),
+headerbar.default-decoration button.titlebutton,
+button.titlebutton:not(.appmenu) {
     min-width: 13px;
     min-height: 13px;
     padding: 0;
@@ -41,51 +44,60 @@ window.thunar headerbar.default-decoration button.titlebutton {
     transition: all 140ms ease;
 }
 
-window.thunar headerbar.titlebar button.titlebutton:not(.appmenu) image,
-window.thunar .titlebar button.titlebutton:not(.appmenu) image {
+headerbar.titlebar button.titlebutton:not(.appmenu) image,
+.titlebar button.titlebutton:not(.appmenu) image,
+button.titlebutton:not(.appmenu) image {
     opacity: 0;
     color: rgba(0, 0, 0, 0.78);
     -gtk-icon-transform: scale(0.72);
     transition: opacity 120ms ease;
 }
 
-window.thunar headerbar.titlebar:hover button.titlebutton:not(.appmenu) image,
-window.thunar .titlebar:hover button.titlebutton:not(.appmenu) image {
+headerbar.titlebar:hover button.titlebutton:not(.appmenu) image,
+.titlebar:hover button.titlebutton:not(.appmenu) image,
+button.titlebutton:not(.appmenu):hover image {
     opacity: 1;
 }
 
-window.thunar headerbar.titlebar button.titlebutton.close,
-window.thunar .titlebar button.titlebutton.close {
+headerbar.titlebar button.titlebutton.close,
+.titlebar button.titlebutton.close,
+button.titlebutton.close {
     background-color: #ff5f56;
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
 }
-window.thunar headerbar.titlebar button.titlebutton.close:hover,
-window.thunar .titlebar button.titlebutton.close:hover {
+headerbar.titlebar button.titlebutton.close:hover,
+.titlebar button.titlebutton.close:hover,
+button.titlebutton.close:hover {
     background-color: #ff736b;
 }
 
-window.thunar headerbar.titlebar button.titlebutton.minimize,
-window.thunar .titlebar button.titlebutton.minimize {
+headerbar.titlebar button.titlebutton.minimize,
+.titlebar button.titlebutton.minimize,
+button.titlebutton.minimize {
     background-color: #ffbd2e;
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
 }
-window.thunar headerbar.titlebar button.titlebutton.minimize:hover,
-window.thunar .titlebar button.titlebutton.minimize:hover {
+headerbar.titlebar button.titlebutton.minimize:hover,
+.titlebar button.titlebutton.minimize:hover,
+button.titlebutton.minimize:hover {
     background-color: #ffca4d;
 }
 
-window.thunar headerbar.titlebar button.titlebutton.maximize,
-window.thunar .titlebar button.titlebutton.maximize {
+headerbar.titlebar button.titlebutton.maximize,
+.titlebar button.titlebutton.maximize,
+button.titlebutton.maximize {
     background-color: #27c93f;
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
 }
-window.thunar headerbar.titlebar button.titlebutton.maximize:hover,
-window.thunar .titlebar button.titlebutton.maximize:hover {
+headerbar.titlebar button.titlebutton.maximize:hover,
+.titlebar button.titlebutton.maximize:hover,
+button.titlebutton.maximize:hover {
     background-color: #38db50;
 }
 
-window.thunar headerbar.titlebar button.titlebutton:backdrop,
-window.thunar .titlebar button.titlebutton:backdrop {
+headerbar.titlebar button.titlebutton:backdrop,
+.titlebar button.titlebutton:backdrop,
+button.titlebutton:backdrop {
     background-color: alpha(@window_fg_color, 0.22);
     box-shadow: none;
 }
