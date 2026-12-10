@@ -6,7 +6,7 @@ Minimal, modular Arch Linux + Hyprland dotfiles built around the current desktop
 
 - **Window Manager**: `hypr/` (Lua-modularized Hyprland config, `hyprlock`, `hypridle`, clipboard & switcher scripts)
 - **Status Bar & Shell UI**: `waybar/`, `noctalia/`, `rofi/`, `wlogout/`, `sddm/`
-- **Theming**: `matugen/`, `gtk-3.0/`, `gtk-4.0/`, `qt6ct/`, `wallpapers/`
+- **Theming**: `matugen/`, `gtk-3.0/`, `gtk-4.0/`, `qt6ct/`, `wallpapers/`, `fonts/`
 - **Terminal & CLI**: `ghostty/`, `kitty/`, `alacritty/`, `fastfetch/`, `btop/`, `.zshrc`, `.p10k.zsh`, `.tmux.conf`, `scripts/`, `local-bin/`
 - **Installer**: `install.sh` + `modules/` (AUR helper choice, core Hyprland dependencies, interactive terminal/browser/editor selection, SDDM Astronaut theme, automatic backup to `~/.dotfiles_backup`)
 

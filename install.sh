@@ -164,6 +164,11 @@ if [[ -d "$BASE/noctalia/plugins/wallpaperCarousel" ]]; then
     link_config "$BASE/noctalia/plugins/wallpaperCarousel" "$HOME/.local/share/noctalia/plugins/wallpaperCarousel" "noctalia-wallpaperCarousel"
 fi
 
+if [[ -d "$BASE/noctalia/plugins/todayDay" ]]; then
+    mkdir -p "$HOME/.local/share/noctalia/plugins"
+    link_config "$BASE/noctalia/plugins/todayDay" "$HOME/.local/share/noctalia/plugins/todayDay" "noctalia-todayDay"
+fi
+
 if [[ -f "$BASE/noctalia/settings.toml.template" ]] && [[ ! -f "$HOME/.local/state/noctalia/settings.toml" ]]; then
     mkdir -p "$HOME/.local/state/noctalia"
     sed "s|__HOME__|$HOME|g" "$BASE/noctalia/settings.toml.template" > "$HOME/.local/state/noctalia/settings.toml"
@@ -175,6 +180,7 @@ if command -v noctalia &>/dev/null; then
     noctalia msg config-set notification.enable_daemon true 2>/dev/null || true
     noctalia msg plugins update 2>/dev/null || true
     noctalia msg plugins enable yngwe/wallpaperCarousel 2>/dev/null || true
+    noctalia msg plugins enable ashborn/todayDay 2>/dev/null || true
 fi
 
 if command -v xdg-mime &>/dev/null; then
@@ -226,6 +232,9 @@ bash "$BASE/modules/sddm.sh" || log_warn "SDDM setup skipped or failed."
 if command -v zsh &>/dev/null && [[ "${SHELL:-}" != "$(command -v zsh)" ]]; then
     chsh -s "$(command -v zsh)" || log_warn "Could not change default shell to zsh automatically."
 fi
+
+# --- 6. Custom Fonts ---
+source "$BASE/modules/fonts.sh"
 
 # --- 6. Wallpapers & Matugen Theme ---
 print_step "6/6" "Wallpapers & Matugen Color Theme"

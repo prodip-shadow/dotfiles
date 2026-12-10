@@ -1,0 +1,132 @@
+id = "ashborn/todayDay"
+name = "Today Day"
+version = "1.0.0"
+plugin_api = 43
+author = "ashborn"
+license = "MIT"
+description = "Separate Today weekday and Date desktop widgets (Anurati & customizable fonts)"
+icon = "calendar-event"
+tags = [ "Desktop", "Clock", "Date" ]
+
+[[desktop_widget]]
+id = "today"
+entry = "today.luau"
+
+[[desktop_widget.setting]]
+key = "fontFamily"
+label_key = "settings.font-family.label"
+description_key = "settings.font-family.description"
+type = "select"
+default = "Anurati"
+options = [
+  { value = "Anurati", label_key = "settings.font-family.anurati" },
+  { value = "ArcadeClassic", label_key = "settings.font-family.arcade-classic" },
+  { value = "Electroharmonix", label_key = "settings.font-family.electroharmonix" },
+  { value = "ESPACION", label_key = "settings.font-family.espacion" },
+  { value = "JetBrainsMono Nerd Font", label_key = "settings.font-family.jetbrains-mono" },
+  { value = "FiraCode Nerd Font", label_key = "settings.font-family.fira-code" },
+  { value = "MesloLGS Nerd Font", label_key = "settings.font-family.meslo" },
+  { value = "Fira Sans", label_key = "settings.font-family.fira-sans" },
+  { value = "Adwaita Sans", label_key = "settings.font-family.adwaita-sans" },
+  { value = "Adwaita Mono", label_key = "settings.font-family.adwaita-mono" },
+  { value = "Noto Sans", label_key = "settings.font-family.noto-sans" },
+  { value = "DejaVu Serif", label_key = "settings.font-family.dejavu-serif" },
+  { value = "custom", label_key = "settings.font-family.custom" },
+]
+
+[[desktop_widget.setting]]
+key = "customFont"
+label_key = "settings.custom-font.label"
+description_key = "settings.custom-font.description"
+type = "string"
+default = ""
+visible_when = { key = "fontFamily", values = [ "custom" ] }
+
+[[desktop_widget.setting]]
+key = "color"
+label_key = "settings.color.label"
+description_key = "settings.color.description"
+type = "color"
+default = "#FFFFFF"
+
+[[desktop_widget.setting]]
+key = "spacedLetters"
+label_key = "settings.spaced-letters.label"
+description_key = "settings.spaced-letters.description"
+type = "bool"
+default = true
+
+[[desktop_widget.setting]]
+key = "uppercase"
+label_key = "settings.uppercase.label"
+description_key = "settings.uppercase.description"
+type = "bool"
+default = true
+
+[[desktop_widget]]
+id = "date"
+entry = "date.luau"
+
+[[desktop_widget.setting]]
+key = "fontFamily"
+label_key = "settings.font-family.label"
+description_key = "settings.font-family.description"
+type = "select"
+default = "JetBrainsMono Nerd Font"
+options = [
+  { value = "Anurati", label_key = "settings.font-family.anurati" },
+  { value = "ArcadeClassic", label_key = "settings.font-family.arcade-classic" },
+  { value = "Electroharmonix", label_key = "settings.font-family.electroharmonix" },
+  { value = "ESPACION", label_key = "settings.font-family.espacion" },
+  { value = "JetBrainsMono Nerd Font", label_key = "settings.font-family.jetbrains-mono" },
+  { value = "FiraCode Nerd Font", label_key = "settings.font-family.fira-code" },
+  { value = "MesloLGS Nerd Font", label_key = "settings.font-family.meslo" },
+  { value = "Fira Sans", label_key = "settings.font-family.fira-sans" },
+  { value = "Adwaita Sans", label_key = "settings.font-family.adwaita-sans" },
+  { value = "Adwaita Mono", label_key = "settings.font-family.adwaita-mono" },
+  { value = "Noto Sans", label_key = "settings.font-family.noto-sans" },
+  { value = "DejaVu Serif", label_key = "settings.font-family.dejavu-serif" },
+  { value = "custom", label_key = "settings.font-family.custom" },
+]
+
+[[desktop_widget.setting]]
+key = "customFont"
+label_key = "settings.custom-font.label"
+description_key = "settings.custom-font.description"
+type = "string"
+default = ""
+visible_when = { key = "fontFamily", values = [ "custom" ] }
+
+[[desktop_widget.setting]]
+key = "color"
+label_key = "settings.color.label"
+description_key = "settings.color.description"
+type = "color"
+default = "#FFFFFF"
+
+[[desktop_widget.setting]]
+key = "dateFormat"
+label_key = "settings.date-format.label"
+description_key = "settings.date-format.description"
+type = "select"
+default = "%d %B %Y"
+options = [
+  { value = "%d %B %Y", label_key = "settings.date-format.full" },
+  { value = "%d %b %Y", label_key = "settings.date-format.short" },
+  { value = "%d / %m / %Y", label_key = "settings.date-format.numeric" },
+  { value = "%B %d, %Y", label_key = "settings.date-format.us" },
+]
+
+[[desktop_widget.setting]]
+key = "uppercase"
+label_key = "settings.uppercase.label"
+description_key = "settings.uppercase.description"
+type = "bool"
+default = true
+
+[[desktop_widget.setting]]
+key = "spacedLetters"
+label_key = "settings.spaced-letters.label"
+description_key = "settings.spaced-letters.description"
+type = "bool"
+default = false

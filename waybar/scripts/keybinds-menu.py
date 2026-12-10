@@ -234,6 +234,8 @@ def describe_action(raw: str) -> str:
             return "Power Menu"
         if "control-center" in inner:
             return "Toggle Control Center"
+        if "settings-toggle" in inner:
+            return "Noctalia Settings"
         if "waybar" in inner and ";" in inner:
             return "Reload Waybar"
         if "waybar" in inner:

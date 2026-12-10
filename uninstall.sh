@@ -46,6 +46,10 @@ if [[ -d "$BASE/noctalia/plugins/wallpaperCarousel" ]]; then
     unlink_config "$BASE/noctalia/plugins/wallpaperCarousel" "$HOME/.local/share/noctalia/plugins/wallpaperCarousel" "noctalia-wallpaperCarousel"
 fi
 
+if [[ -d "$BASE/noctalia/plugins/todayDay" ]]; then
+    unlink_config "$BASE/noctalia/plugins/todayDay" "$HOME/.local/share/noctalia/plugins/todayDay" "noctalia-todayDay"
+fi
+
 # --- 2. Unlink Home Dotfiles & Local Scripts ---
 print_step "2/3" "Removing Shell Dotfiles & Local Script Symlinks"
 unlink_config "$BASE/.zshrc" "$HOME/.zshrc" ".zshrc"

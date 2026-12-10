@@ -1,0 +1,45 @@
+{
+  "settings": {
+    "font-family": {
+      "label": "Font Family",
+      "description": "Display font family",
+      "anurati": "Anurati (Stylish)",
+      "arcade-classic": "ArcadeClassic",
+      "electroharmonix": "Electroharmonix",
+      "espacion": "ESPACION",
+      "jetbrains-mono": "JetBrainsMono Nerd Font",
+      "fira-code": "FiraCode Nerd Font",
+      "meslo": "MesloLGS Nerd Font",
+      "fira-sans": "Fira Sans",
+      "adwaita-sans": "Adwaita Sans",
+      "adwaita-mono": "Adwaita Mono",
+      "noto-sans": "Noto Sans",
+      "dejavu-serif": "DejaVu Serif",
+      "custom": "Custom Font..."
+    },
+    "custom-font": {
+      "label": "Custom Font Name",
+      "description": "Exact font family name installed on your system"
+    },
+    "color": {
+      "label": "Text Color",
+      "description": "Color for the widget text"
+    },
+    "spaced-letters": {
+      "label": "Spaced Letters",
+      "description": "Add wide spacing between letters (e.g. T H U R S D A Y)"
+    },
+    "uppercase": {
+      "label": "Uppercase",
+      "description": "Display text in all uppercase"
+    },
+    "date-format": {
+      "label": "Date Format",
+      "description": "Format for displaying day, month, and year",
+      "full": "10 December 2026",
+      "short": "10 Dec 2026",
+      "numeric": "10 / 12 / 2026",
+      "us": "December 10, 2026"
+    }
+  }
+}
