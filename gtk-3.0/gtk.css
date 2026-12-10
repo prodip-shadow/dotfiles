@@ -1,6 +1,14 @@
 @import 'colors.css';
 
-/* Thunar Matugen Dark Styling */
+/* ==========================================================================
+   macOS Sequoia Finder Clone Theme for Thunar (Dynamic Matugen Colors)
+   ========================================================================== */
+
+window.thunar.csd,
+window.thunar.csd decoration {
+    border-radius: 12px;
+}
+
 window.thunar,
 window.thunar paned,
 window.thunar box {
@@ -8,49 +16,389 @@ window.thunar box {
     color: @window_fg_color;
 }
 
-window.thunar menubar,
-window.thunar toolbar {
+/* --- macOS Traffic-Light Window Controls (Override adw-gtk3-dark) --- */
+window.thunar headerbar box.left,
+window.thunar headerbar box.right {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+}
+
+window.thunar headerbar.titlebar button.titlebutton:not(.appmenu),
+window.thunar .titlebar button.titlebutton:not(.appmenu),
+window.thunar headerbar.default-decoration button.titlebutton {
+    min-width: 13px;
+    min-height: 13px;
+    padding: 0;
+    margin: 0 4px;
+    border-radius: 999px;
+    border: none;
+    box-shadow: none;
+    color: transparent;
+    background-image: none;
+    transition: all 140ms ease;
+}
+
+window.thunar headerbar.titlebar button.titlebutton:not(.appmenu) image,
+window.thunar .titlebar button.titlebutton:not(.appmenu) image {
+    opacity: 0;
+    color: rgba(0, 0, 0, 0.78);
+    -gtk-icon-transform: scale(0.72);
+    transition: opacity 120ms ease;
+}
+
+window.thunar headerbar.titlebar:hover button.titlebutton:not(.appmenu) image,
+window.thunar .titlebar:hover button.titlebutton:not(.appmenu) image {
+    opacity: 1;
+}
+
+window.thunar headerbar.titlebar button.titlebutton.close,
+window.thunar .titlebar button.titlebutton.close {
+    background-color: #ff5f56;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+window.thunar headerbar.titlebar button.titlebutton.close:hover,
+window.thunar .titlebar button.titlebutton.close:hover {
+    background-color: #ff736b;
+}
+
+window.thunar headerbar.titlebar button.titlebutton.minimize,
+window.thunar .titlebar button.titlebutton.minimize {
+    background-color: #ffbd2e;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+window.thunar headerbar.titlebar button.titlebutton.minimize:hover,
+window.thunar .titlebar button.titlebutton.minimize:hover {
+    background-color: #ffca4d;
+}
+
+window.thunar headerbar.titlebar button.titlebutton.maximize,
+window.thunar .titlebar button.titlebutton.maximize {
+    background-color: #27c93f;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+window.thunar headerbar.titlebar button.titlebutton.maximize:hover,
+window.thunar .titlebar button.titlebutton.maximize:hover {
+    background-color: #38db50;
+}
+
+window.thunar headerbar.titlebar button.titlebutton:backdrop,
+window.thunar .titlebar button.titlebutton:backdrop {
+    background-color: alpha(@window_fg_color, 0.22);
+    box-shadow: none;
+}
+
+/* --- Unified macOS Finder Headerbar & Toolbar --- */
+window.thunar headerbar,
+window.thunar headerbar.titlebar,
+window.thunar .titlebar {
     background-color: @headerbar_bg_color;
     color: @headerbar_fg_color;
-    border-bottom: 1px solid alpha(@window_fg_color, 0.08);
-    padding: 3px 6px;
+    border-bottom: 1px solid alpha(@border_subtle_color, 0.45);
+    box-shadow: none;
+    min-height: 40px;
+    padding: 4px 10px;
+    margin: 0;
 }
 
+window.thunar headerbar .title {
+    font-weight: 600;
+    font-size: 13.5px;
+    color: @headerbar_fg_color;
+}
+
+window.thunar toolbar,
+window.thunar toolbar.primary-toolbar,
+window.thunar .location-bar {
+    background-color: @headerbar_bg_color;
+    color: @headerbar_fg_color;
+    border: none;
+    border-bottom: 1px solid alpha(@border_subtle_color, 0.45);
+    box-shadow: none;
+    padding: 4px 10px;
+    margin: 0;
+}
+
+window.thunar toolbar button,
+window.thunar headerbar button:not(.titlebutton) {
+    background-color: transparent;
+    color: @headerbar_fg_color;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    padding: 4px 8px;
+    margin: 0 2px;
+    min-height: 26px;
+    box-shadow: none;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+window.thunar toolbar button:hover,
+window.thunar headerbar button:not(.titlebutton):hover {
+    background-color: alpha(@window_fg_color, 0.09);
+}
+
+window.thunar toolbar button:checked,
+window.thunar toolbar button:active,
+window.thunar headerbar button:not(.titlebutton):checked {
+    background-color: @surface_pill_color;
+    color: @accent_color;
+    border-color: alpha(@border_subtle_color, 0.45);
+}
+
+/* macOS Segmented Pill for Linked Toolbar Controls */
+window.thunar toolbar .linked > button {
+    background-color: alpha(@window_fg_color, 0.05);
+    border: 1px solid alpha(@border_subtle_color, 0.35);
+    border-radius: 0;
+    margin: 0;
+}
+
+window.thunar toolbar .linked > button:first-child {
+    border-top-left-radius: 7px;
+    border-bottom-left-radius: 7px;
+}
+
+window.thunar toolbar .linked > button:last-child {
+    border-top-right-radius: 7px;
+    border-bottom-right-radius: 7px;
+}
+
+window.thunar toolbar .linked > button:checked {
+    background-color: @surface_pill_color;
+    color: @accent_color;
+}
+
+/* Location / Breadcrumb Bar */
+window.thunar .location-bar .path-bar button {
+    background-color: transparent;
+    border-radius: 7px;
+    padding: 3px 9px;
+    margin: 0 1px;
+    font-weight: 500;
+    color: @muted_fg_color;
+}
+
+window.thunar .location-bar .path-bar button:hover {
+    background-color: alpha(@window_fg_color, 0.08);
+    color: @window_fg_color;
+}
+
+window.thunar .location-bar .path-bar button:checked,
+window.thunar .location-bar .path-bar button:last-child {
+    background-color: @surface_pill_color;
+    color: @window_fg_color;
+    font-weight: 600;
+}
+
+/* Search & Location Entry (macOS Rounded Pill) */
+window.thunar entry {
+    background-color: alpha(@window_fg_color, 0.06);
+    color: @window_fg_color;
+    border: 1px solid alpha(@border_subtle_color, 0.55);
+    border-radius: 8px;
+    padding: 4px 10px;
+    min-height: 26px;
+    box-shadow: none;
+    caret-color: @accent_color;
+}
+
+window.thunar entry:focus {
+    background-color: @view_bg_color;
+    border-color: @accent_color;
+    box-shadow: 0 0 0 2px alpha(@accent_color, 0.25);
+}
+
+/* --- macOS Finder Sidebar (Zero nested container padding) --- */
+window.thunar .shortcuts-pane,
 window.thunar .sidebar,
 window.thunar .sidebar .view,
-window.thunar .shortcuts-pane {
+window.thunar .shortcuts-pane scrolledwindow,
+window.thunar .shortcuts-pane viewport {
     background-color: @sidebar_bg_color;
     color: @sidebar_fg_color;
+    padding: 0;
+    margin: 0;
+    border: none;
 }
 
+window.thunar paned > separator {
+    background-color: alpha(@border_subtle_color, 0.45);
+    min-width: 1px;
+    min-height: 1px;
+    margin: 0;
+    padding: 0;
+}
+
+window.thunar .shortcuts-pane treeview {
+    background-color: @sidebar_bg_color;
+    color: @sidebar_fg_color;
+    font-size: 14.5px;
+    font-weight: 500;
+    padding: 6px 8px;
+    margin: 0;
+}
+
+window.thunar .shortcuts-pane treeview row,
+window.thunar .sidebar row {
+    border-radius: 7px;
+    padding: 6px 10px;
+    margin: 2px 0;
+}
+
+window.thunar .shortcuts-pane treeview:hover {
+    background-color: @sidebar_bg_color;
+}
+
+window.thunar .shortcuts-pane treeview row:hover,
+window.thunar .sidebar row:hover {
+    background-color: @sidebar_hover_color;
+}
+
+window.thunar .shortcuts-pane treeview:selected,
+window.thunar .shortcuts-pane treeview row:selected,
+window.thunar .sidebar .view:selected,
+window.thunar .sidebar row:selected {
+    background-color: @sidebar_selected_color;
+    color: @sidebar_selected_fg_color;
+    font-weight: 600;
+    border-radius: 7px;
+}
+
+/* --- Main File Canvas & Views (Flush to edges, no extra wrapper padding) --- */
 window.thunar .standard-view,
 window.thunar .standard-view .view,
-window.thunar iconview,
-window.thunar treeview,
+window.thunar .standard-view scrolledwindow,
+window.thunar .standard-view viewport,
 window.thunar scrolledwindow,
 window.thunar viewport {
     background-color: @view_bg_color;
     color: @view_fg_color;
+    padding: 0;
+    margin: 0;
+    border: none;
 }
 
-window.thunar .sidebar .view:selected,
+window.thunar iconview,
+window.thunar .standard-view treeview {
+    background-color: @view_bg_color;
+    color: @view_fg_color;
+    padding: 12px 14px;
+    margin: 0;
+}
+
+window.thunar .standard-view treeview header button {
+    background-color: @view_bg_color;
+    color: @muted_fg_color;
+    border: none;
+    border-bottom: 1px solid alpha(@border_subtle_color, 0.40);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+}
+
 window.thunar .standard-view .view:selected,
 window.thunar iconview:selected,
-window.thunar treeview:selected {
+window.thunar .standard-view treeview:selected {
+    background-color: alpha(@accent_bg_color, 0.28);
+    color: @window_fg_color;
+    border-radius: 8px;
+}
+
+window.thunar .standard-view iconview:selected:focus,
+window.thunar .standard-view treeview:selected:focus {
     background-color: @accent_bg_color;
     color: @accent_fg_color;
-    border-radius: 8px;
 }
 
-window.thunar entry {
-    background-color: alpha(@window_fg_color, 0.06);
+/* Finder Tabs (when multiple tabs are open) */
+window.thunar notebook > header {
+    background-color: @headerbar_bg_color;
+    border-bottom: 1px solid alpha(@border_subtle_color, 0.45);
+    padding: 2px 8px;
+    margin: 0;
+}
+
+window.thunar notebook > header tabs tab {
+    background-color: transparent;
+    color: @muted_fg_color;
+    border: none;
+    border-radius: 7px;
+    padding: 4px 12px;
+    margin: 2px;
+    min-height: 24px;
+}
+
+window.thunar notebook > header tabs tab:checked {
+    background-color: @view_bg_color;
     color: @window_fg_color;
-    border: 1px solid alpha(@window_fg_color, 0.14);
-    border-radius: 8px;
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
+/* --- macOS Slim Overlay Scrollbars --- */
+window.thunar scrollbar {
+    background-color: transparent;
+    border: none;
+    margin: 0;
+    padding: 0;
+}
+
+window.thunar scrollbar slider {
+    background-color: alpha(@window_fg_color, 0.22);
+    border-radius: 999px;
+    min-width: 6px;
+    min-height: 6px;
+    margin: 2px;
+    border: none;
+}
+
+window.thunar scrollbar slider:hover {
+    background-color: alpha(@window_fg_color, 0.40);
+}
+
+/* --- macOS Bottom Status Bar (Flush to edges) --- */
 window.thunar statusbar {
-    background-color: @window_bg_color;
-    color: alpha(@window_fg_color, 0.75);
-    border-top: 1px solid alpha(@window_fg_color, 0.08);
+    background-color: @headerbar_bg_color;
+    color: @muted_fg_color;
+    border-top: 1px solid alpha(@border_subtle_color, 0.45);
+    font-size: 11.5px;
+    min-height: 24px;
+    padding: 2px 10px;
+    margin: 0;
+}
+
+window.thunar statusbar frame,
+window.thunar statusbar box {
+    border: none;
+    padding: 0;
+    margin: 0;
+    background-color: transparent;
+}
+
+/* --- macOS Rounded Context Menus & Popovers --- */
+window.thunar menu,
+window.thunar .context-menu,
+window.thunar popover,
+window.thunar popover.background {
+    background-color: @popover_bg_color;
+    color: @popover_fg_color;
+    border: 1px solid alpha(@border_subtle_color, 0.65);
+    border-radius: 10px;
+    padding: 5px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+}
+
+window.thunar menu menuitem,
+window.thunar .context-menu menuitem {
+    border-radius: 6px;
+    padding: 5px 10px;
+    margin: 1px 0;
+}
+
+window.thunar menu menuitem:hover,
+window.thunar .context-menu menuitem:hover {
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
 }

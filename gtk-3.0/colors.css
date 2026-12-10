@@ -8,15 +8,23 @@
 @define-color accent_bg_color #ffb689;
 @define-color window_bg_color #1a120d;
 @define-color window_fg_color #f0dfd7;
-@define-color headerbar_bg_color #1a120d;
+@define-color headerbar_bg_color #221914;
 @define-color headerbar_fg_color #f0dfd7;
-@define-color popover_bg_color #1a120d;
+@define-color popover_bg_color #271d18;
 @define-color popover_fg_color #f0dfd7;
 @define-color view_bg_color #1a120d;
 @define-color view_fg_color #f0dfd7;
 @define-color card_bg_color #1a120d;
 @define-color card_fg_color #f0dfd7;
-@define-color sidebar_bg_color @window_bg_color;
+@define-color sidebar_bg_color #221914;
 @define-color sidebar_fg_color @window_fg_color;
 @define-color sidebar_border_color @window_bg_color;
 @define-color sidebar_backdrop_color @window_bg_color;
+
+/* macOS Finder Semantic Helpers */
+@define-color sidebar_hover_color #322721;
+@define-color sidebar_selected_color #73360a;
+@define-color sidebar_selected_fg_color #ffdbc6;
+@define-color surface_pill_color #271d18;
+@define-color border_subtle_color #52443c;
+@define-color muted_fg_color #d7c3b8;

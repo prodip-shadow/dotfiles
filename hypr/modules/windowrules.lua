@@ -54,6 +54,6 @@ hl.window_rule({
 	},
 	float = true,
 	center = true,
-	size = { 960, 620 },
-	opacity = "0.92 0.86",
+	size = { 940, 640 },
+	opacity = "0.94 0.88",
 })

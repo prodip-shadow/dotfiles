@@ -8,7 +8,7 @@ BASE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 DOWNLOADS="$HOME/Github"
 BKUP_DIR="$HOME/.dotfiles_backup"
 
-mkdir -p "$CFG_DIR" "$DOWNLOADS" "$BKUP_DIR" "$HOME/.local/bin" "$HOME/.local/share" "$HOME/.local/share/icons" "$HOME/Pictures/Screenshots"
+mkdir -p "$CFG_DIR" "$DOWNLOADS" "$BKUP_DIR" "$HOME/.local/bin" "$HOME/.local/share" "$HOME/.local/share/icons" "$HOME/Pictures/Screenshots" "$HOME/Documents" "$HOME/Downloads" "$HOME/Music" "$HOME/Videos" "$CFG_DIR/xfce4/xfconf/xfce-perchannel-xml"
 
 # --- Helpers ---
 source "$BASE/modules/func.sh"
@@ -159,6 +159,20 @@ for dir in "${LN_DIRS[@]}"; do
     link_config "$BASE/$dir" "$CFG_DIR/$dir" "$dir"
 done
 
+if [[ -f "$BASE/gtk-3.0/bookmarks.template" ]]; then
+    sed "s|__HOME__|$HOME|g" "$BASE/gtk-3.0/bookmarks.template" > "$CFG_DIR/gtk-3.0/bookmarks"
+    log_success "Configured Finder sidebar bookmarks (gtk-3.0/bookmarks)."
+fi
+
+if [[ -f "$BASE/thunar/thunar.xml.template" ]]; then
+    THUNAR_XML="$CFG_DIR/xfce4/xfconf/xfce-perchannel-xml/thunar.xml"
+    if [[ -f "$THUNAR_XML" && ! -e "$BKUP_DIR/thunar.xml" ]]; then
+        cp -a "$THUNAR_XML" "$BKUP_DIR/thunar.xml"
+    fi
+    sed "s|__HOME__|$HOME|g" "$BASE/thunar/thunar.xml.template" > "$THUNAR_XML"
+    log_success "Configured Thunar macOS Finder layout (thunar.xml)."
+fi
+
 if [[ -d "$BASE/noctalia/plugins/wallpaperCarousel" ]]; then
     mkdir -p "$HOME/.local/share/noctalia/plugins"
     link_config "$BASE/noctalia/plugins/wallpaperCarousel" "$HOME/.local/share/noctalia/plugins/wallpaperCarousel" "noctalia-wallpaperCarousel"
@@ -191,6 +205,7 @@ if command -v gsettings &>/dev/null; then
     gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
     gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark' 2>/dev/null || true
     gsettings set org.gnome.desktop.interface icon-theme 'Matugen-Folders' 2>/dev/null || true
+    gsettings set org.gnome.desktop.wm.preferences button-layout 'close,minimize,maximize:' 2>/dev/null || true
 fi
 
 # --- 5. Symlink Home Dotfiles & Local Scripts ---

@@ -52,13 +52,23 @@ write_folder() {
   <defs>
     <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="${PRIMARY}" stop-opacity="1"/>
-      <stop offset="100%" stop-color="${DARK}" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="${DARK}" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="bgTab" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${DARK}" stop-opacity="1"/>
+      <stop offset="100%" stop-color="${DARK}" stop-opacity="0.88"/>
     </linearGradient>
   </defs>
-  <path d="M8 15c0-2.8 2.2-5 5-5h12.2c1.6 0 3.1.8 4 2.1L31.5 15H51c2.8 0 5 2.2 5 5v28c0 2.8-2.2 5-5 5H13c-2.8 0-5-2.2-5-5V15z" fill="${DARK}"/>
-  <rect x="11" y="17.5" width="42" height="8" rx="2.5" fill="#ffffff" opacity="0.16"/>
-  <path d="M6 23c0-2.8 2.2-5 5-5h42c2.8 0 5 2.2 5 5v25c0 3.3-2.7 6-6 6H12c-3.3 0-6-2.7-6-6V23z" fill="url(#fg)"/>
-  <path d="M11 18.5h42c2.5 0 4.5 2 4.5 4.5v.5c0-2.5-2-4-4.5-4H11c-2.5 0-4.5 1.5-4.5 4V23c0-2.5 2-4.5 4.5-4.5z" fill="#ffffff" opacity="0.22"/>
+  <!-- Back tab (macOS Sequoia Finder style) -->
+  <path d="M6 15.5c0-3 2.4-5.5 5.5-5.5h12.6c1.9 0 3.7.9 4.8 2.4l2.2 2.9c.5.7 1.3 1.1 2.2 1.1H52.5c3 0 5.5 2.4 5.5 5.5v26c0 3-2.5 5.5-5.5 5.5h-41c-3.1 0-5.5-2.5-5.5-5.5V15.5z" fill="url(#bgTab)"/>
+  <!-- Inner paper edge -->
+  <rect x="9.5" y="17.8" width="45" height="6" rx="2.5" fill="#ffffff" opacity="0.18"/>
+  <!-- Front folder body -->
+  <path d="M5 23.5c0-2.8 2.2-5 5-5h44c2.8 0 5 2.2 5 5v25c0 3.3-2.7 6-6 6H11c-3.3 0-6-2.7-6-6v-25z" fill="url(#fg)"/>
+  <!-- Specular top highlight -->
+  <path d="M10 19h44c2.5 0 4.5 2 4.5 4.5v.5c0-2.2-2-3.8-4.5-3.8H10c-2.5 0-4.5 1.6-4.5 3.8v-.5C5.5 21 7.5 19 10 19z" fill="#ffffff" opacity="0.28"/>
+  <!-- Subtle bottom depth edge -->
+  <path d="M5.5 48.5c0 3 2.5 5.5 5.5 5.5h42c3 0 5.5-2.5 5.5-5.5v.8c0 3-2.5 5.5-5.5 5.5H11c-3 0-5.5-2.5-5.5-5.5v-.8z" fill="#000000" opacity="0.20"/>
   ${emblem}
 </svg>
 EOF
@@ -91,8 +101,8 @@ write_folder "folder-templates" '<rect x="24.5" y="28.5" width="15" height="15" 
 cp -f "$PLACES_DIR/folder.svg" "$PLACES_DIR/inode-directory.svg"
 cp -f "$PLACES_DIR/user-desktop.svg" "$PLACES_DIR/folder-desktop.svg"
 
-# Clean monochrome sidepanel icons (Places, Devices, Network) at 16px/24px
-C="${SIDEBAR_FG:-#cdd6f4}"
+# Accent-tinted monochrome sidepanel icons (macOS Finder style) at 16px/24px
+C="${PRIMARY:-#89b4fa}"
 write_mono "$P16" "$P24" "folder" '<path d="M2 3.5C2 2.7 2.7 2 3.5 2H6l1.5 1.5h5c.8 0 1.5.7 1.5 1.5v7.5c0 .8-.7 1.5-1.5 1.5h-9C2.7 14 2 13.3 2 12.5z" fill="none" stroke="'"$C"'" stroke-width="1.4" stroke-linejoin="round"/>'
 write_mono "$P16" "$P24" "user-home" '<path d="M8 2L2 7.5h1.8V14h3v-3.5h2.4V14h3V7.5H14z" fill="none" stroke="'"$C"'" stroke-width="1.3" stroke-linejoin="round"/>'
 write_mono "$P16" "$P24" "user-desktop" '<rect x="2" y="2.5" width="12" height="8.5" rx="1.2" fill="none" stroke="'"$C"'" stroke-width="1.3"/><path d="M5 13.5h6" stroke="'"$C"'" stroke-width="1.3" stroke-linecap="round"/>'
