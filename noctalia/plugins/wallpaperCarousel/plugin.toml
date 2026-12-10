@@ -57,7 +57,7 @@ key = "preload"
 label_key = "settings.preload.label"
 description_key = "settings.preload.description"
 type = "bool"
-default = false
+default = true
 
 # ── Visual ────────────────────────────────────────────────────────────────────
 

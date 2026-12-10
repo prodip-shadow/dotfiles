@@ -15,15 +15,6 @@ post_hook = "bash -c 'if [ -n \"$HYPRLAND_INSTANCE_SIGNATURE\" ]; then hyprctl r
 input_path = "~/.config/matugen/templates/wlogout.css.tera"
 output_path = "~/.config/wlogout/style.css"
 
-[templates.swaync_central]
-input_path = "~/.config/matugen/templates/central_control.css.tera"
-output_path = "~/.config/swaync/themes/nova-dark/central_control.css"
-post_hook = "pidof swaync >/dev/null && swaync-client -rs || true"
-
-[templates.swaync_notifications]
-input_path = "~/.config/matugen/templates/notifications.css.tera"
-output_path = "~/.config/swaync/themes/nova-dark/notifications.css"
-
 [templates.ghostty]
 input_path = "~/.config/matugen/templates/ghostty.tera"
 output_path = "~/.config/ghostty/themes/matugen"

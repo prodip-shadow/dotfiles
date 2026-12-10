@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# Interactive SDDM Astronaut theme switcher & custom theme syncer.
+
+set -euo pipefail
+
+SCRIPT_PATH="$(realpath "${BASH_SOURCE[0]}")"
+DOTFILES_DIR="$(cd -- "$(dirname -- "$SCRIPT_PATH")/.." && pwd)"
+CUSTOM_THEMES_DIR="$DOTFILES_DIR/sddm/themes"
+CUSTOM_BG_DIR="$DOTFILES_DIR/sddm/backgrounds"
+SDDM_THEME_DIR="/usr/share/sddm/themes/sddm-astronaut-theme"
+METADATA_FILE="$SDDM_THEME_DIR/metadata.desktop"
+
+if [[ ! -d "$SDDM_THEME_DIR" ]]; then
+    echo "SDDM theme directory not found: $SDDM_THEME_DIR"
+    echo "Installing sddm-astronaut-theme first..."
+    bash "$DOTFILES_DIR/modules/sddm.sh"
+fi
+
+# Sync custom themes & backgrounds from dotfiles into SDDM theme directory
+sync_custom_assets() {
+    local synced=0
+    if [[ -d "$CUSTOM_BG_DIR" ]]; then
+        shopt -s nullglob
+        local bgs=("$CUSTOM_BG_DIR"/*)
+        shopt -u nullglob
+        for bg in "${bgs[@]}"; do
+            [[ "$(basename "$bg")" == ".gitkeep" ]] && continue
+            sudo cp -f "$bg" "$SDDM_THEME_DIR/Backgrounds/"
+            synced=1
+        done
+    fi
+    if [[ -d "$CUSTOM_THEMES_DIR" ]]; then
+        shopt -s nullglob
+        local tms=("$CUSTOM_THEMES_DIR"/*.conf)
+        shopt -u nullglob
+        for tm in "${tms[@]}"; do
+            sudo cp -f "$tm" "$SDDM_THEME_DIR/Themes/"
+            synced=1
+        done
+    fi
+    if [[ "$synced" -eq 1 ]]; then
+        echo "Synced custom themes/backgrounds from $DOTFILES_DIR/sddm/"
+    fi
+}
+
+sync_custom_assets
+
+current_conf=""
+if [[ -f "$METADATA_FILE" ]]; then
+    current_conf="$(grep -E '^ConfigFile=' "$METADATA_FILE" | head -n1 | cut -d= -f2- || true)"
+fi
+
+shopt -s nullglob
+THEME_FILES=("$SDDM_THEME_DIR/Themes/"*.conf)
+shopt -u nullglob
+
+if [[ ${#THEME_FILES[@]} -eq 0 ]]; then
+    echo "No theme .conf files found in $SDDM_THEME_DIR/Themes/"
+    exit 1
+fi
+
+apply_theme() {
+    local chosen_name="$1"
+    local rel_path="Themes/$chosen_name"
+    if [[ ! -f "$SDDM_THEME_DIR/$rel_path" ]]; then
+        echo "Theme not found: $SDDM_THEME_DIR/$rel_path"
+        exit 1
+    fi
+    sudo sed -i "s|^ConfigFile=.*|ConfigFile=$rel_path|" "$METADATA_FILE"
+    echo "Active SDDM theme set to: $chosen_name"
+}
+
+# Direct CLI argument support: sddm-change <theme_name_or_conf>
+if [[ $# -ge 1 ]]; then
+    arg="${1%.conf}.conf"
+    arg="$(basename "$arg")"
+    apply_theme "$arg"
+    exit 0
+fi
+
+echo ""
+echo "=== SDDM Astronaut Theme Switcher ==="
+echo "Current: ${current_conf#Themes/}"
+echo "Custom themes folder: $CUSTOM_THEMES_DIR"
+echo "Custom backgrounds folder: $CUSTOM_BG_DIR"
+echo ""
+
+i=1
+for f in "${THEME_FILES[@]}"; do
+    name="$(basename "$f")"
+    tag=""
+    if [[ -f "$CUSTOM_THEMES_DIR/$name" ]]; then
+        tag=" [custom]"
+    fi
+    if [[ "Themes/$name" == "$current_conf" ]]; then
+        tag="$tag (active)"
+    fi
+    printf "  %2d) %s%s\n" "$i" "${name%.conf}" "$tag"
+    ((i++))
+done
+
+echo ""
+read -rp "Select theme number (or q to quit): " choice
+if [[ "$choice" == "q" || "$choice" == "Q" || -z "$choice" ]]; then
+    exit 0
+fi
+
+if ! [[ "$choice" =~ ^[0-9]+$ ]] || (( choice < 1 || choice > ${#THEME_FILES[@]} )); then
+    echo "Invalid selection."
+    exit 1
+fi
+
+selected_file="${THEME_FILES[$((choice - 1))]}"
+selected_name="$(basename "$selected_file")"
+apply_theme "$selected_name"
+
+if command -v sddm-greeter-qt6 &>/dev/null; then
+    read -rp "Preview theme now? [y/N]: " preview_ans
+    if [[ "$preview_ans" =~ ^[Yy]$ ]]; then
+        sddm-greeter-qt6 --test-mode --theme "$SDDM_THEME_DIR/" >/dev/null 2>&1 || true
+    fi
+fi

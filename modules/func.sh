@@ -100,6 +100,15 @@ link_config() {
         return 0
     fi
 
+    if [[ -L "$dest" ]]; then
+        local existing_target
+        existing_target="$(realpath "$dest" 2>/dev/null || true)"
+        if [[ "$existing_target" == "$(realpath "$src")" ]]; then
+            log_info "Already linked $(basename "$dest") → $dest"
+            return 0
+        fi
+    fi
+
     if [[ -e "$dest" || -L "$dest" ]]; then
         rm -rf "${BKUP_DIR:?}/$bkup_name"
         mv "$dest" "$BKUP_DIR/$bkup_name"

@@ -45,12 +45,12 @@ alias p='sudo pacman'
 alias install="sudo pacman -S"
 alias remove="sudo pacman -Rns"
 alias update="sudo pacman -Syu"
-alias fman="compgen -c | fzf | xargs man"
+alias fman='print -rl -- ${(k)commands} | fzf | xargs man'
 alias mysql=mariadb
 alias git-init='git init && git add . && git commit -m "Initial commit"'
 alias sail='sh $([ -f sail ] && echo sail || echo vendor/bin/sail)'
-alias pbcopy='xsel --input --clipboard'
-alias pbpaste='xsel --output --clipboard'
+alias pbcopy='wl-copy'
+alias pbpaste='wl-paste'
 if command -v paru &>/dev/null && ! command -v yay &>/dev/null; then
   alias yay=paru
 elif command -v yay &>/dev/null && ! command -v paru &>/dev/null; then
@@ -92,18 +92,16 @@ eval "$(atuin init zsh)"
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
-# composer, rofi, scripts
-export PATH="$HOME/.config/composer/vendor/bin:$HOME/.config/rofi/bin:$HOME/.scripts:$PATH"
+# composer, scripts
+export PATH="$HOME/.config/composer/vendor/bin:$HOME/.scripts:$PATH"
 export PATH="$HOME/.cargo/bin:$PATH"
 export PATH="$PATH:$HOME/.dotnet/tools"
 
-export HYPRSHOT_DIR="$HOME/Pictures/Hyprshots"
-
-# Zsh Syntax Highlighting
-source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-
 # Zsh Autosuggestions
 source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+
+# Zsh Syntax Highlighting (must be sourced after zsh-autosuggestions)
+source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
 # Lazy-load NVM so terminal startup stays instant
 export NVM_DIR="$HOME/.nvm"

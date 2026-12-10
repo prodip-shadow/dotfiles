@@ -14,3 +14,4 @@ __pycache__/
 # Secrets / local state
 .env
 *.local
+gtk-3.0/bookmarks

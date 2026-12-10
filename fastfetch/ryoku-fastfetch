@@ -20,13 +20,6 @@ cfg="$ff_dir/config.jsonc"
 logo_cfg="$ff_dir/logo-settings.jsonc"
 
 effective="$cfg"
-if command -v ryoku-hub >/dev/null 2>&1; then
-  cache_cfg="${XDG_CACHE_HOME:-$HOME/.cache}/ryoku/fastfetch-effective.jsonc"
-  if ryoku-hub fastfetch effective >/dev/null 2>&1 && [[ -f "$cache_cfg" ]]; then
-    effective="$cache_cfg"
-  fi
-fi
-
 args=(--config "$effective")
 
 if [[ -f "$logo_cfg" ]] && command -v python3 >/dev/null 2>&1; then

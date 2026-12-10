@@ -8,5 +8,4 @@ menu = "kill -USR2 $(cat /tmp/waybar-app-launcher.pid 2>/dev/null) 2>/dev/null |
 editor = "code"
 editorAlt = "antigravity-ide"
 browser = "brave"
-browserAlt = "zen"
-office = "onlyoffice-desktopeditors"
+browserAlt = "zen-browser"

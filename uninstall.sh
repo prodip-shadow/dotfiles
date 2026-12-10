@@ -25,7 +25,6 @@ print_step "1/3" "Removing Desktop & Hyprland Symlinks"
 LN_DIRS=(
     "alacritty"
     "btop"
-    "cava"
     "fastfetch"
     "ghostty"
     "gtk-3.0"
@@ -35,7 +34,6 @@ LN_DIRS=(
     "matugen"
     "qt6ct"
     "rofi"
-    "swaync"
     "waybar"
     "wlogout"
 )
@@ -43,6 +41,10 @@ LN_DIRS=(
 for dir in "${LN_DIRS[@]}"; do
     unlink_config "$BASE/$dir" "$CFG_DIR/$dir" "$dir"
 done
+
+if [[ -d "$BASE/noctalia/plugins/wallpaperCarousel" ]]; then
+    unlink_config "$BASE/noctalia/plugins/wallpaperCarousel" "$HOME/.local/share/noctalia/plugins/wallpaperCarousel" "noctalia-wallpaperCarousel"
+fi
 
 # --- 2. Unlink Home Dotfiles & Local Scripts ---
 print_step "2/3" "Removing Shell Dotfiles & Local Script Symlinks"

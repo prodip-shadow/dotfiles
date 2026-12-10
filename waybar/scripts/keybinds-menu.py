@@ -6,7 +6,7 @@ import signal
 import sys
 
 PID_FILE = "/tmp/waybar-keybinds-panel.pid"
-OTHER_PID_FILES = ("/tmp/waybar-wifi-panel.pid", "/tmp/waybar-bt-panel.pid")
+OTHER_PID_FILES = ()
 
 # Fast-path toggle before importing GTK4/LayerShell (~10ms response)
 if "--daemon" not in sys.argv and os.path.exists(PID_FILE):
@@ -232,15 +232,17 @@ def describe_action(raw: str) -> str:
             return "App Launcher"
         if "wlogout" in inner:
             return "Power Menu"
-        if "swaync-client" in inner:
-            return "Toggle Notifications"
+        if "control-center" in inner:
+            return "Toggle Control Center"
         if "waybar" in inner and ";" in inner:
             return "Reload Waybar"
         if "waybar" in inner:
             return "Toggle Waybar"
-        if "hyprshot --freeze -m region" in inner:
-            return "Screenshot (Region)"
-        if "hyprshot" in inner:
+        if "screenshot-annotate" in inner:
+            return "Screenshot (Freeze + Annotate)"
+        if "screenshot-region" in inner:
+            return "Screenshot (Region + Annotate)"
+        if "screenshot-fullscreen" in inner:
             return "Screenshot (Full Screen)"
         if "hyprlock" in inner:
             return "Lock Screen"

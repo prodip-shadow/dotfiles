@@ -224,7 +224,7 @@
         "tooltip-format-connected": "{device_enumerate}",
         "tooltip-format-enumerate-connected": "{device_alias} ({device_address})",
         "tooltip-format-enumerate-connected-battery": "{device_alias} ({device_battery_percentage}%)",
-        "on-click": "kill -USR2 $(cat /tmp/waybar-bt-panel.pid 2>/dev/null) 2>/dev/null || ~/.config/waybar/scripts/bluetooth-menu.py",
+        "on-click": "noctalia msg panel-toggle control-center bluetooth",
         "on-click-right": "blueman-manager",
         "max-length": 14
     },
@@ -235,7 +235,7 @@
         "tooltip-format": "{ifname} · {ipaddr} ({signalStrength}%)",
         "format-linked": "󰈀 {ifname}",
         "format-disconnected": "󰤭 Offline",
-        "on-click": "kill -USR2 $(cat /tmp/waybar-wifi-panel.pid 2>/dev/null) 2>/dev/null || ~/.config/waybar/scripts/wifi-menu.py",
+        "on-click": "noctalia msg panel-toggle control-center network",
         "on-click-right": "nm-connection-editor",
         "max-length": 14
     },
@@ -264,24 +264,12 @@
     },
 
     "custom/notification": {
-        "tooltip": false,
-        "format": "{icon}",
-        "format-icons": {
-            "notification": "󱅫",
-            "none": "󰂚",
-            "dnd-notification": "󰂛",
-            "dnd-none": "󰂛",
-            "inhibited-notification": "󱅫",
-            "inhibited-none": "󰂚",
-            "dnd-inhibited-notification": "󰂛",
-            "dnd-inhibited-none": "󰂛"
-        },
+        "tooltip": true,
+        "format": "{text}",
         "return-type": "json",
-        "exec-if": "which swaync-client",
-        "exec": "swaync-client -swb",
-        "on-click": "swaync-client -t -sw",
-        "on-click-right": "swaync-client -d -sw",
-        "escape": true
+        "exec": "~/.config/waybar/scripts/notif_waybar.py",
+        "on-click": "sh -c 'kill -USR1 $(cat /tmp/waybar-notif-indicator.pid 2>/dev/null) 2>/dev/null; noctalia msg panel-toggle control-center notifications'",
+        "on-click-right": "sh -c 'noctalia msg notification-dnd-toggle; kill -USR2 $(cat /tmp/waybar-notif-indicator.pid 2>/dev/null) 2>/dev/null'"
     },
 
     "custom/keybinds": {

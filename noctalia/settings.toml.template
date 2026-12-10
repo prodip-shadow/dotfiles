@@ -1,0 +1,29 @@
+config_version = 20
+
+[bar.default]
+enabled = false
+
+[lockscreen]
+enabled = false
+
+[notification]
+enable_daemon = true
+
+[plugin_settings."yngwe/wallpaperCarousel"]
+cacheSize = 60
+preload = true
+wallpaperDirectory = "__HOME__/Wallpapers"
+
+[plugins]
+enabled = [ "yngwe/wallpaperCarousel" ]
+
+[theme]
+source = "wallpaper"
+wallpaper_scheme = "m3-content"
+
+[wallpaper]
+directory = "__HOME__/Wallpapers"
+fill_color = "primary_container"
+
+[wallpaper.default]
+path = "__HOME__/Wallpapers/wall.jpg"

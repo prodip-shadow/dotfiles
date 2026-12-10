@@ -16,8 +16,6 @@ import urllib.parse
 
 PID_FILE = "/tmp/waybar-app-launcher.pid"
 OTHER_PID_FILES = (
-    "/tmp/waybar-wifi-panel.pid",
-    "/tmp/waybar-bt-panel.pid",
     "/tmp/waybar-keybinds-panel.pid",
 )
 

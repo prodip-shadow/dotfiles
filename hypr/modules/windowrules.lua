@@ -26,18 +26,6 @@ hl.window_rule({
 })
 
 hl.layer_rule({
-	name = "swaync-control-center",
-	match = { namespace = "swaync-control-center" },
-	blur = false,
-})
-
-hl.layer_rule({
-	name = "swaync-notification-window",
-	match = { namespace = "swaync-notification-window" },
-	blur = false,
-})
-
-hl.layer_rule({
 	name = "logout_dialog",
 	match = { namespace = "logout_dialog" },
 	blur = true,
@@ -51,15 +39,6 @@ hl.window_rule({
 	},
 	move = "20 monitor_h-120",
 	float = true,
-})
-
-hl.window_rule({
-	match = {
-		class = "^(floating-matugen)$",
-	},
-	float = true,
-	center = true,
-	size = { 600, 400 },
 })
 
 hl.window_rule({

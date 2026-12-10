@@ -73,11 +73,6 @@ tooltip label {
 }
 
 /* Workspaces: solid active capsule + inline app icons */
-#workspaces {
-    padding: 0 2px;
-}
-
-#workspaces button,
 #custom-ws1,
 #custom-ws2,
 #custom-ws3,
@@ -97,7 +92,6 @@ tooltip label {
     transition: all 0.24s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-#workspaces button:hover,
 #custom-ws1:hover,
 #custom-ws2:hover,
 #custom-ws3:hover,
@@ -112,7 +106,6 @@ tooltip label {
     color: @on_surface;
 }
 
-#workspaces button.empty,
 #custom-ws1.empty,
 #custom-ws2.empty,
 #custom-ws3.empty,
@@ -126,8 +119,6 @@ tooltip label {
     color: @surface_variant;
 }
 
-#workspaces button.active,
-#workspaces button.focused,
 #custom-ws1.active,
 #custom-ws2.active,
 #custom-ws3.active,
@@ -144,7 +135,6 @@ tooltip label {
     font-weight: 700;
 }
 
-#workspaces button.urgent,
 #custom-ws1.urgent,
 #custom-ws2.urgent,
 #custom-ws3.urgent,
@@ -157,26 +147,6 @@ tooltip label {
 #custom-ws10.urgent {
     background-color: @error;
     color: @on_error;
-}
-
-#workspaces button:not(.empty) .workspace-label {
-    margin-right: 5px;
-}
-
-#workspaces button.taskbar-window {
-    background-color: transparent;
-    padding: 0 3px;
-    margin: 0 1px;
-    border-radius: 6px;
-    transition: background-color 0.18s ease;
-}
-
-#workspaces button.taskbar-window:hover {
-    background-color: @surface_variant;
-}
-
-#workspaces button.taskbar-window.active {
-    background-color: @background;
 }
 
 /* Window Title */
@@ -251,11 +221,6 @@ window#waybar.empty #window {
     color: @primary;
 }
 
-#custom-notification.dnd-none,
-#custom-notification.dnd-notification {
-    color: @on_surface_variant;
-}
-
 #custom-caffeine.active {
     color: @primary;
 }
@@ -266,7 +231,8 @@ window#waybar.empty #window {
 
 #wireplumber.muted,
 #wireplumber.mic.muted,
-#network.disconnected {
+#network.disconnected,
+#custom-notification.dnd {
     color: @error;
 }
 

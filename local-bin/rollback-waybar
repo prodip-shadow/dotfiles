@@ -1,5 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-
-# Relaunch Waybar and desktop daemons
-exec "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/launch.sh"
