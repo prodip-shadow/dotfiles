@@ -17,13 +17,13 @@ widget_order = [ "desktop-widget-0000000000000002", "desktop-widget-000000000000
     placement_height = 1080.0
     placement_width = 1920.0
     rotation = 0.0
-    type = "ashborn/todayDay:today"
+    type = "ashborn/todayDay:date-name"
 
         [desktop_widgets.widget.desktop-widget-0000000000000002.settings]
         background = false
         color = "#FFFFFF"
         fontFamily = "Anurati"
-        spacedLetters = true
+        spacedLetters = false
         uppercase = true
 
     [desktop_widgets.widget.desktop-widget-0000000000000003]

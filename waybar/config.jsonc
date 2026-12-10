@@ -243,7 +243,7 @@
     "custom/caffeine": {
         "format": "{}",
         "return-type": "json",
-        "interval": 5,
+        "interval": 2,
         "signal": 8,
         "exec": "~/.config/waybar/scripts/caffeine.sh",
         "on-click": "~/.config/waybar/scripts/caffeine.sh toggle",

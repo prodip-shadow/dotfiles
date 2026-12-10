@@ -36,7 +36,7 @@ local function draw()
 	end
 
 	local color = tostring(noctalia.getConfig("color") or "#FFFFFF")
-	local spaced = noctalia.getConfig("spacedLetters") ~= false
+	local spaced = noctalia.getConfig("spacedLetters") == true
 	local uppercase = noctalia.getConfig("uppercase") ~= false
 
 	local rawDay = cachedDay ~= "" and cachedDay or "Today"

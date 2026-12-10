@@ -9,7 +9,7 @@ icon = "calendar-event"
 tags = [ "Desktop", "Clock", "Date" ]
 
 [[desktop_widget]]
-id = "today"
+id = "date-name"
 entry = "today.luau"
 
 [[desktop_widget.setting]]
@@ -54,7 +54,7 @@ key = "spacedLetters"
 label_key = "settings.spaced-letters.label"
 description_key = "settings.spaced-letters.description"
 type = "bool"
-default = true
+default = false
 
 [[desktop_widget.setting]]
 key = "uppercase"
