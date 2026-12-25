@@ -60,6 +60,19 @@ def on_sigusr2(_signum, _frame):
     emit()
 
 
+def should_ignore_notification(block_lines):
+    """Ignore transient/OSD notifications and suppressed screenshot notifications."""
+    text_lower = "\n".join(block_lines).lower()
+    if "screenshot" in text_lower:
+        return True
+    for idx, line in enumerate(block_lines):
+        if '"transient"' in line:
+            for follow in block_lines[idx + 1 : idx + 3]:
+                if "boolean true" in follow:
+                    return True
+    return False
+
+
 def monitor_dbus():
     global unread
     while True:
@@ -77,11 +90,25 @@ def monitor_dbus():
                 text=True,
                 bufsize=1,
             )
+            in_block = False
+            block_lines = []
             for line in proc.stdout:
-                if "member=Notify" in line:
-                    with state_lock:
-                        unread = True
-                    emit()
+                stripped = line.strip()
+                if "member=Notify" in stripped:
+                    in_block = True
+                    block_lines = [stripped]
+                    continue
+                if not in_block:
+                    continue
+                block_lines.append(stripped)
+                # org.freedesktop.Notifications.Notify ends with int32 expire_timeout
+                if stripped.startswith("int32 "):
+                    in_block = False
+                    if not should_ignore_notification(block_lines):
+                        with state_lock:
+                            unread = True
+                        emit()
+                    block_lines = []
             proc.wait()
         except Exception:
             pass

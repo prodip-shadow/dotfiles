@@ -15,7 +15,7 @@ hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
 hl.bind(mainMod .. " + space", hl.dsp.exec_cmd(menu))
 hl.bind(
 	mainMod .. " + N",
-	hl.dsp.exec_cmd("noctalia msg panel-toggle control-center home")
+	hl.dsp.exec_cmd("sh -c 'kill -USR1 $(cat /tmp/waybar-notif-indicator.pid 2>/dev/null) 2>/dev/null; noctalia msg panel-toggle control-center notifications'")
 )
 hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd("noctalia msg settings-toggle"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())

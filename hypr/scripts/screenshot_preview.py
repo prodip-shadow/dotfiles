@@ -27,6 +27,11 @@ ENTER_DURATION = 0.34
 EXIT_DURATION = 0.24
 FRAME_MS = 16  # ~60fps
 
+# Fixed compact macOS thumbnail dimensions (same box regardless of screenshot size)
+PREVIEW_W = 210
+PREVIEW_H = 126
+CORNER_RADIUS = 10
+
 CSS_TEMPLATE = """
 __COLOR_IMPORT__
 
@@ -35,21 +40,26 @@ window, .preview-root {
 }
 
 .preview-stage {
-    padding: 18px;
+    padding: 16px;
 }
 
 .preview-card {
     background-color: alpha(@background, 0.90);
     border: 1.5px solid alpha(@primary, 0.50);
-    border-radius: 15px;
-    padding: 6px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 5px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .preview-stage:hover .preview-card {
     border-color: alpha(@primary, 0.85);
-    box-shadow: 0 20px 46px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.preview-frame {
+    border-radius: 10px;
+    background-color: transparent;
 }
 
 .preview-image {
@@ -62,12 +72,12 @@ button.close-btn {
     color: @on_surface;
     border: 1px solid alpha(@on_surface, 0.28);
     border-radius: 999px;
-    min-width: 24px;
-    min-height: 24px;
-    font-size: 12px;
+    min-width: 22px;
+    min-height: 22px;
+    font-size: 11px;
     font-weight: 700;
-    margin-top: -6px;
-    margin-left: -6px;
+    margin-top: -5px;
+    margin-left: -5px;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
     opacity: 0;
     transition: opacity 150ms ease, background-color 150ms ease, color 150ms ease, transform 150ms ease;
@@ -103,6 +113,49 @@ def ease_in_cubic(t: float) -> float:
     return t ** 3
 
 
+def build_fixed_thumbnails(path: str):
+    """Load any-size screenshot and produce exact PREVIEW_W x PREVIEW_H display & rounded drag textures."""
+    src = GdkPixbuf.Pixbuf.new_from_file(path)
+    sw, sh = src.get_width(), src.get_height()
+    if sw <= 0 or sh <= 0:
+        return None, None
+
+    # Cover-scale and center-crop to exact fixed box size (PREVIEW_W x PREVIEW_H)
+    scale = max(PREVIEW_W / sw, PREVIEW_H / sh)
+    nw = max(PREVIEW_W, int(round(sw * scale)))
+    nh = max(PREVIEW_H, int(round(sh * scale)))
+    scaled = src.scale_simple(nw, nh, GdkPixbuf.InterpType.BILINEAR)
+    ox = max(0, (nw - PREVIEW_W) // 2)
+    oy = max(0, (nh - PREVIEW_H) // 2)
+    cropped = scaled.new_subpixbuf(ox, oy, PREVIEW_W, PREVIEW_H).copy()
+
+    display_tex = Gdk.Texture.new_for_pixbuf(cropped)
+
+    # Create a rounded-corner RGBA texture for the drag cursor so it matches the card
+    rgba = cropped.add_alpha(False, 0, 0, 0)
+    w, h = rgba.get_width(), rgba.get_height()
+    rowstride = rgba.get_rowstride()
+    buf = bytearray(rgba.get_pixels())
+    r = CORNER_RADIUS
+    r_sq = r * r
+
+    for y in range(r):
+        dy = r - 0.5 - y
+        dy_sq = dy * dy
+        for x in range(r):
+            dx = r - 0.5 - x
+            if dx * dx + dy_sq > r_sq:
+                # Top-left, top-right, bottom-left, bottom-right corners
+                buf[y * rowstride + x * 4 + 3] = 0
+                buf[y * rowstride + (w - 1 - x) * 4 + 3] = 0
+                buf[(h - 1 - y) * rowstride + x * 4 + 3] = 0
+                buf[(h - 1 - y) * rowstride + (w - 1 - x) * 4 + 3] = 0
+
+    gbytes = GLib.Bytes.new(bytes(buf))
+    drag_tex = Gdk.MemoryTexture.new(w, h, Gdk.MemoryFormat.R8G8B8A8, gbytes, rowstride)
+    return display_tex, drag_tex
+
+
 class ScreenshotPreviewDaemon(Gtk.Application):
     def __init__(self):
         super().__init__(application_id="dev.ashborn.screenshot_preview", flags=Gio.ApplicationFlags.NON_UNIQUE)
@@ -114,6 +167,7 @@ class ScreenshotPreviewDaemon(Gtk.Application):
         self.anim_provider = None
         self.current_path = None
         self.current_texture = None
+        self.drag_texture = None
         self.hide_timer_id = None
         self.anim_timer_id = None
         self.pending_show_timers = {}
@@ -158,19 +212,33 @@ class ScreenshotPreviewDaemon(Gtk.Application):
 
         self.stage = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.stage.add_css_class("preview-stage")
+        self.stage.set_size_request(PREVIEW_W + 42, PREVIEW_H + 42)
 
         self.overlay = Gtk.Overlay()
         self.overlay.add_css_class("preview-anim")
 
         self.card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.card.add_css_class("preview-card")
+        self.card.set_hexpand(False)
+        self.card.set_vexpand(False)
+        self.card.set_size_request(PREVIEW_W + 10, PREVIEW_H + 10)
+
+        frame = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        frame.add_css_class("preview-frame")
+        frame.set_overflow(Gtk.Overflow.HIDDEN)
+        frame.set_hexpand(False)
+        frame.set_vexpand(False)
+        frame.set_size_request(PREVIEW_W, PREVIEW_H)
 
         self.picture = Gtk.Picture()
         self.picture.add_css_class("preview-image")
         self.picture.set_can_shrink(True)
-        self.picture.set_content_fit(Gtk.ContentFit.CONTAIN)
-        self.picture.set_size_request(272, 162)
-        self.card.append(self.picture)
+        self.picture.set_content_fit(Gtk.ContentFit.COVER)
+        self.picture.set_hexpand(False)
+        self.picture.set_vexpand(False)
+        self.picture.set_size_request(PREVIEW_W, PREVIEW_H)
+        frame.append(self.picture)
+        self.card.append(frame)
 
         self.overlay.set_child(self.card)
 
@@ -182,13 +250,14 @@ class ScreenshotPreviewDaemon(Gtk.Application):
         close_btn.connect("clicked", lambda _b: self.dismiss())
         self.overlay.add_overlay(close_btn)
 
-        # Drag & drop support (text/uri-list + Gio.File for maximum app compatibility)
+        # Drag & drop support attached to stage so hiding overlay never detaches the Wayland drag
         drag = Gtk.DragSource()
         drag.set_actions(Gdk.DragAction.COPY)
         drag.connect("prepare", self._on_drag_prepare)
         drag.connect("drag-begin", self._on_drag_begin)
+        drag.connect("drag-cancel", self._on_drag_cancel)
         drag.connect("drag-end", self._on_drag_end)
-        self.card.add_controller(drag)
+        self.stage.add_controller(drag)
 
         # Click thumbnail to annotate / open (macOS Preview style)
         click = Gtk.GestureClick()
@@ -224,14 +293,14 @@ class ScreenshotPreviewDaemon(Gtk.Application):
         self._stop_anim()
         self.exiting = False
         start = time.monotonic()
-        self._set_anim_state(0.0, 34.0, 0.84, 0.0)
+        self._set_anim_state(0.0, 30.0, 0.84, 0.0)
 
         def step():
             elapsed = time.monotonic() - start
             t = min(1.0, elapsed / ENTER_DURATION)
             spring = ease_out_back(t)
             fade = ease_out_cubic(min(1.0, t * 1.35))
-            ty = 34.0 * (1.0 - spring)
+            ty = 30.0 * (1.0 - spring)
             scale = 0.84 + 0.16 * spring
             self._set_anim_state(0.0, ty, scale, fade)
             if t >= 1.0:
@@ -253,7 +322,7 @@ class ScreenshotPreviewDaemon(Gtk.Application):
             elapsed = time.monotonic() - start
             t = min(1.0, elapsed / EXIT_DURATION)
             p = ease_in_cubic(t)
-            tx = 110.0 * p
+            tx = 100.0 * p
             scale = 1.0 - 0.08 * p
             opacity = 1.0 - p
             self._set_anim_state(tx, 0.0, scale, opacity)
@@ -320,16 +389,19 @@ class ScreenshotPreviewDaemon(Gtk.Application):
         if not os.path.isfile(path) or os.path.getsize(path) == 0:
             return GLib.SOURCE_REMOVE
         try:
-            pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 272, 162, True)
-            texture = Gdk.Texture.new_for_pixbuf(pixbuf)
+            display_tex, drag_tex = build_fixed_thumbnails(path)
+            if display_tex is None:
+                return GLib.SOURCE_REMOVE
         except Exception:
             return GLib.SOURCE_REMOVE
 
         self.hovering = False
         self.dragging = False
         self.current_path = path
-        self.current_texture = texture
-        self.picture.set_paintable(texture)
+        self.current_texture = display_tex
+        self.drag_texture = drag_tex
+        self.overlay.set_visible(True)
+        self.picture.set_paintable(display_tex)
         self._animate_enter()
         self.win.present()
         self._reset_timer()
@@ -358,18 +430,18 @@ class ScreenshotPreviewDaemon(Gtk.Application):
     def _on_hover_enter(self, _ctrl, _x, _y):
         self.hovering = True
         self._cancel_timer()
-        if not self.exiting and self.anim_timer_id is None:
+        if not self.exiting and not self.dragging and self.anim_timer_id is None:
             self._set_anim_state(0.0, -2.0, 1.025, 1.0)
 
     def _on_hover_leave(self, _ctrl):
         self.hovering = False
-        if not self.exiting and self.anim_timer_id is None:
+        if not self.exiting and not self.dragging and self.anim_timer_id is None:
             self._set_anim_state(0.0, 0.0, 1.0, 1.0)
-        if self.win.is_visible():
+        if self.win.is_visible() and not self.dragging:
             self._reset_timer()
 
     def _on_card_clicked(self, _gesture, n_press, _x, _y):
-        if n_press == 1 and self.current_path and os.path.isfile(self.current_path):
+        if n_press == 1 and not self.dragging and self.current_path and os.path.isfile(self.current_path):
             subprocess.Popen(
                 ["noctalia", "msg", "annotate", self.current_path],
                 stdout=subprocess.DEVNULL,
@@ -389,21 +461,45 @@ class ScreenshotPreviewDaemon(Gtk.Application):
         file_provider = Gdk.ContentProvider.new_for_value(gfile)
         return Gdk.ContentProvider.new_union([uri_provider, file_provider])
 
-    def _on_drag_begin(self, source, _drag):
+    def _on_drag_begin(self, _source, drag):
         self.dragging = True
         self._cancel_timer()
         self._stop_anim()
-        # Hide the docked card visually while keeping the Wayland surface mapped for the drag session
-        self._set_anim_state(0.0, 0.0, 0.92, 0.0)
-        if self.current_texture is not None:
-            hx = self.current_texture.get_width() // 2
-            hy = self.current_texture.get_height() // 2
-            source.set_icon(self.current_texture, hx, hy)
+        # Hide the docked card unconditionally (cannot be overridden by CSS) while stage keeps Wayland drag alive
+        self.overlay.set_visible(False)
+        self.stage.queue_draw()
+
+        icon_tex = self.drag_texture or self.current_texture
+        if icon_tex is not None:
+            drag_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            drag_card.add_css_class("preview-card")
+            drag_card.set_size_request(PREVIEW_W + 10, PREVIEW_H + 10)
+
+            drag_pic = Gtk.Picture.new_for_paintable(icon_tex)
+            drag_pic.add_css_class("preview-image")
+            drag_pic.set_size_request(PREVIEW_W, PREVIEW_H)
+            drag_pic.set_content_fit(Gtk.ContentFit.COVER)
+            drag_card.append(drag_pic)
+
+            drag_icon = Gtk.DragIcon.get_for_drag(drag)
+            drag_icon.set_child(drag_card)
+            drag.set_hotspot(PREVIEW_W // 2 + 5, PREVIEW_H // 2 + 5)
+
+    def _on_drag_cancel(self, _source, _drag, _reason):
+        self.dragging = False
+        self.hovering = False
+        self.overlay.set_visible(True)
+        self._animate_enter()
+        self._reset_timer()
+        return True
 
     def _on_drag_end(self, _source, _drag, _delete_data):
+        was_dragging = self.dragging
         self.dragging = False
         self.exiting = False
-        self.win.hide()
+        if was_dragging:
+            self.win.hide()
+            self.overlay.set_visible(True)
 
 
 def main():
